@@ -21,6 +21,7 @@
         <li><a href="beginner.html">前台新手</a></li>
         <li><a href="commands.html">前台指令</a></li>
         <li><a href="pokedex.html">前台圖鑑</a></li>
+        <li><a href="items.html">前台物品</a></li>
         <li><a href="guides.html">前台攻略</a></li>
       </ul>
       <div class="header-actions">
@@ -72,6 +73,9 @@
         </button>
         <button class="tab-btn" data-target="panel-pokemon">
           <span>🐾</span> 圖鑑庫管理
+        </button>
+        <button class="tab-btn" data-target="panel-items">
+          <span>🎒</span> 物品清單
         </button>
         <button class="tab-btn" data-target="panel-guides">
           <span>🧭</span> 攻略文章
@@ -162,6 +166,26 @@
           </div>
         </div>
         <div id="admin-pokemon-list"></div>
+      </section>
+
+      <!-- Panel: Items (data/items.js) -->
+      <section id="panel-items" class="admin-panel">
+        <div class="panel-header" style="gap: 1rem; flex-wrap: wrap;">
+          <div>
+            <h2 class="panel-title">物品清單管理</h2>
+            <div style="font-size: 0.85rem; color: var(--text-muted); margin-top: 3px;">
+              用 `反引號` 包住的文字，前台會顯示成指令樣式。
+            </div>
+          </div>
+          <div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
+            <button type="button" class="btn btn-secondary btn-sm" onclick="Admin.setAllItemSections(false)">▲ 全部收折</button>
+            <button type="button" class="btn btn-secondary btn-sm" onclick="Admin.setAllItemSections(true)">▼ 全部展開</button>
+            <button type="button" class="btn btn-primary btn-sm" onclick="Admin.addItemSection()">＋ 新增分類</button>
+            <button type="button" class="btn btn-success btn-sm" onclick="Admin.saveCurrent()">💾 儲存寫入檔案</button>
+          </div>
+        </div>
+        <input type="search" id="admin-items-search" class="form-control" style="margin-bottom: 1.25rem;" placeholder="🔍 搜尋物品名稱、取得方式或分類">
+        <div id="admin-items-list"></div>
       </section>
 
       <!-- Panel 5: Guides -->
@@ -309,9 +333,6 @@
             <h1 style="font-size: 1.85rem; font-weight: 900; color: var(--text-main); margin-bottom: 0.5rem; display: flex; align-items: center; gap: 0.5rem;">
               <span>🔰</span> 新手冒險專區
             </h1>
-            <p style="color: var(--text-muted); font-size: 1rem; line-height: 1.6;">
-              歡迎來到 <span style="font-weight: 800; color: var(--primary-text);" id="admin-sim-server-name">CobblemonOasis 綠洲</span>！這裡整理了最關鍵的鍵盤操作、新手開局四步驟與家園領地防護，助你輕鬆啟程！
-            </p>
           </div>
 
           <!-- Section 1: Shortcuts Grid -->
@@ -349,7 +370,7 @@
             </div>
             <div style="background: var(--bg-surface); padding: 1.75rem; border: 1px solid var(--border-color); border-radius: var(--radius-lg); margin-bottom: 1rem;">
               <p style="color: var(--text-main); line-height: 1.8; margin-bottom: 1.25rem;">
-                在伺服器中建立家園前，第一件事就是<strong>圈立領地（Claim）</strong>，領地能百分之百保護你的建築不被破壞、箱子不被偷竊、牧場精靈不被他人攻擊：
+                在伺服器中建立家園前，第一件事就是<strong>圈立領地</strong>，領地能百分之百保護你的建築不被破壞、箱子不被偷竊：
               </p>
               <div id="admin-beginner-safety-list" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1rem;"></div>
             </div>
@@ -673,6 +694,8 @@
   <script src="js/core.js"></script>
   <script src="js/exporter.js"></script>
   <script src="js/admin.js"></script>
+  <script src="data/items.js"></script>
+  <script src="js/admin-items.js"></script>
 </body>
 </html>
 

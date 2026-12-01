@@ -1,5 +1,12 @@
 [
   {
+    "name": "/wt",
+    "category": "任務/獎勵",
+    "permission": "所有玩家",
+    "syntax": "/wt",
+    "description": "奇蹟交換 (同 /wondertrade)"
+  },
+  {
     "name": "/town",
     "category": "領地",
     "permission": "所有玩家",
@@ -196,13 +203,6 @@
     "description": "贈送隊伍中指定槽位的寶可夢給玩家（同 /pokemongift，對方到郵箱領取）"
   },
   {
-    "name": "/homes",
-    "category": "個人功能",
-    "permission": "所有玩家",
-    "syntax": "/homes",
-    "description": "查看所有已設定的紀錄點（同 /homelist）"
-  },
-  {
     "name": "/sethome",
     "category": "Home系統",
     "permission": "所有玩家",
@@ -217,11 +217,11 @@
     "description": "傳送回指定名稱的紀錄點"
   },
   {
-    "name": "/homelist",
+    "name": "/homes",
     "category": "Home系統",
     "permission": "所有玩家",
-    "syntax": "/homelist",
-    "description": "查看所有已設定的紀錄點（同 /homes）"
+    "syntax": "/homes",
+    "description": "查看所有已設定的紀錄點（同 /homelist）"
   },
   {
     "name": "/delhome",
@@ -263,14 +263,7 @@
     "category": "社交",
     "permission": "所有玩家",
     "syntax": "/m",
-    "description": "快速單次私聊（例如 /m player hello）"
-  },
-  {
-    "name": "/message",
-    "category": "社交",
-    "permission": "所有玩家",
-    "syntax": "/message",
-    "description": "私聊玩家，同 /msg 、/talk 、/tell 、/m（例如 /message player hello）"
+    "description": "快速單次私聊（同 /message、/msg、/talk、/tell，例如 /m player hello）"
   },
   {
     "name": "/pvp",
@@ -490,20 +483,6 @@
     "description": "開啟郵箱，跨服領取獎勵和玩家來信（同 /mailbox）"
   },
   {
-    "name": "/mailbox",
-    "category": "郵件",
-    "permission": "所有玩家",
-    "syntax": "/mailbox",
-    "description": "開啟郵箱，跨服領取獎勵和玩家來信（同 /mail）"
-  },
-  {
-    "name": "/pokemongift",
-    "category": "個人功能",
-    "permission": "所有玩家",
-    "syntax": "/pokemongift [玩家] [槽位]",
-    "description": "贈送隊伍中指定槽位的寶可夢給玩家（簡寫 /pokegift，對方到郵箱領取）"
-  },
-  {
     "name": "/money help",
     "category": "經濟",
     "permission": "所有玩家",
@@ -663,5 +642,68 @@
     "permission": "所有玩家",
     "syntax": "/cb info",
     "description": "對準雕塑方塊，查看作者與目前是否開放複製與編輯"
+  },
+  {
+    "name": "/legend",
+    "category": "個人功能",
+    "permission": "所有玩家",
+    "syntax": "/legend",
+    "description": "查看今天降臨了幾隻傳說寶可夢，以及你站的地方可能出現哪些"
+  },
+  {
+    "name": "/legend pool",
+    "category": "個人功能",
+    "permission": "所有玩家",
+    "syntax": "/legend pool",
+    "description": "查看每隻傳說寶可夢的出沒條件"
+  },
+  {
+    "name": "/radarbar",
+    "category": "方向雷達",
+    "permission": "所有玩家",
+    "syntax": "/radarbar",
+    "description": "查看方向雷達設定"
+  },
+  {
+    "name": "/radarbar on",
+    "category": "方向雷達",
+    "permission": "所有玩家",
+    "syntax": "/radarbar on",
+    "description": "開啟整條方向雷達"
+  },
+  {
+    "name": "/radarbar off",
+    "category": "方向雷達",
+    "permission": "所有玩家",
+    "syntax": "/radarbar off",
+    "description": "關閉整條方向雷達"
+  },
+  {
+    "name": "/radarbar [分類] on",
+    "category": "方向雷達",
+    "permission": "所有玩家",
+    "syntax": "/radarbar [分類] on",
+    "description": "開啟單一類別的雷達偵測（分類：hunt 狩獵目標、drone 洛托姆無人機、alpha 頭目、shiny 異色、mythical 幻之、legendary 傳說）"
+  },
+  {
+    "name": "/radarbar [分類] off",
+    "category": "方向雷達",
+    "permission": "所有玩家",
+    "syntax": "/radarbar [分類] off",
+    "description": "關閉單一類別的雷達偵測（分類：hunt 狩獵目標、drone 洛托姆無人機、alpha 頭目、shiny 異色、mythical 幻之、legendary 傳說）"
+  },
+  {
+    "name": "/hat",
+    "category": "VIP專屬",
+    "permission": "VIP專屬",
+    "syntax": "/hat",
+    "description": "把手上的物品戴到頭上，再用一次摘下"
+  },
+  {
+    "name": "/vault",
+    "category": "經濟",
+    "permission": "所有玩家",
+    "syntax": "/vault",
+    "description": "查看長期未登入帳戶的寶可幣解凍進度"
   }
 ]

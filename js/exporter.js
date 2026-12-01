@@ -26,6 +26,7 @@ const Exporter = {
       'commands.html',
       'pokedex.html',
       'type-chart.html',
+      'items.html',
       'guides.html',
       'donate.html',
       'beginner.html',
@@ -35,7 +36,8 @@ const Exporter = {
     // 2. CSS files
     const cssFiles = [
       'css/main.css',
-      'css/admin.css'
+      'css/admin.css',
+      'css/search.css'
     ];
 
     // 3. JS files
@@ -44,10 +46,15 @@ const Exporter = {
       'js/commands.js',
       'js/pokedex.js',
       'js/type-chart.js',
+      'js/items.js',
+      'data/items.js',
       'js/guides.js',
       'js/donate.js',
       'js/admin.js',
       'js/exporter.js',
+      'js/admin-items.js',
+      'js/search.js',
+      'js/vendor/fuse.min.js',
       'js/lib/jszip.min.js'
     ];
 
@@ -66,6 +73,8 @@ const Exporter = {
     for (const file of jsFiles) await addFileToZip(file);
 
     // 4. JSON Data
+    // 物品清單用後台目前的內容覆蓋硬碟版本
+    if (currentData.items) zip.file('data/items.js', Admin.serializeItems(currentData.items));
     zip.file('data/config.json', JSON.stringify(currentData.config || {}, null, 2));
     zip.file('data/announcements.json', JSON.stringify(currentData.announcements || [], null, 2));
     zip.file('data/commands.json', JSON.stringify(currentData.commands || [], null, 2));

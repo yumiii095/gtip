@@ -247,6 +247,11 @@ textarea.form-control {
   cursor: grabbing;
 }
 
+/* 指令分類拖曳排序 */
+.cmd-accordion-group.cat-dragging { opacity: 0.45; }
+.cmd-accordion-group.cat-over-top { border-top: 3px solid var(--primary) !important; }
+.cmd-accordion-group.cat-over-bottom { border-bottom: 3px solid var(--primary) !important; }
+
 /* Action Bar */
 .action-bar {
   display: flex;
@@ -999,6 +1004,17 @@ textarea.form-control {
 
 
 
+
+/* ===== 物品清單編輯（js/admin-items.js）===== */
+.item-sec-tools { display: flex; align-items: center; gap: 0.4rem; }
+.item-table-block { margin-top: 1.1rem; padding-top: 0.9rem; border-top: 1px dashed var(--border-color); }
+.item-table-top { display: flex; gap: 0.5rem; align-items: center; margin-bottom: 0.6rem; }
+.item-table-top .btn { white-space: nowrap; }
+.item-row { display: grid; gap: 0.5rem; align-items: start; margin-bottom: 0.45rem; }
+.item-row-head input { font-size: 0.82rem; font-weight: 700; background: #f1f5f9; }
+.item-row-tools { display: flex; gap: 0.25rem; justify-content: flex-end; }
+textarea.form-control.item-cell { min-height: 40px; field-sizing: content; line-height: 1.6; }
+.item-row-tools .btn:disabled, .item-sec-tools .btn:disabled { opacity: 0.4; cursor: default; }
 
 /* ===== 圖片顯示大小調整工具列（js/admin.js 的 ImageResize）===== */
 .img-size-bar {

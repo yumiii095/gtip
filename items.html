@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CobblemonOasis 綠洲 - 物品清單</title>
+  <link rel="stylesheet" href="css/main.css">
+  <style>
+    .items-section { padding: 1.1rem 1.25rem; margin-bottom: 1.25rem; }
+    .items-section h2 { font-size: 1.15rem; font-weight: 800; color: var(--text-main); margin-bottom: 0.75rem; }
+    .items-section h3 { font-size: 0.95rem; font-weight: 800; color: var(--primary-text); margin: 1rem 0 0.5rem; }
+    .items-table-wrap { overflow-x: auto; }
+    .items-table { width: 100%; border-collapse: collapse; font-size: 0.92rem; }
+    .items-table th, .items-table td { text-align: left; vertical-align: top; padding: 0.55rem 0.65rem; border-bottom: 1px solid var(--border-color); line-height: 1.6; overflow-wrap: anywhere; white-space: pre-line; }
+    .items-table th { background: #f8fafc; color: var(--text-muted); font-size: 0.82rem; white-space: nowrap; }
+    .items-table td:first-child { width: 45%; font-weight: 600; color: var(--text-main); }
+    .items-table code { font-family: var(--font-mono, monospace); background: var(--primary-light); color: var(--primary-text); padding: 1px 6px; border-radius: 4px; }
+    .items-table mark { background: #fef08a; color: inherit; border-radius: 3px; }
+    .items-note { margin-top: 0.6rem; font-size: 0.85rem; color: var(--text-muted); }
+  </style>
+</head>
+<body>
+
+  <!-- Top Navigation -->
+  <header class="site-header">
+    <div class="nav-container">
+      <a href="index.html" class="brand-link">
+        <span class="server-name-target">CobblemonOasis 綠洲</span>
+        <span class="brand-badge">WIKI</span>
+      </a>
+      <ul class="nav-links">
+        <li><a href="index.html">首頁</a></li>
+        <li><a href="beginner.html">新手專區</a></li>
+        <li><a href="commands.html">指令查詢</a></li>
+        <li><a href="pokedex.html">寶可夢圖鑑</a></li>
+        <li><a href="items.html" class="active">物品清單</a></li>
+        <li><a href="guides.html">攻略專區</a></li>
+        <li><a href="donate.html">贊助支持</a></li>
+      </ul>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="main-content">
+    <div class="page-header">
+      <h1 class="page-title">🎒 物品與道具清單</h1>
+    </div>
+
+    <div style="margin-bottom: 1.25rem;">
+      <input type="text" id="item-search" class="card" style="width: 100%; padding: 0.65rem 1rem; border: 1px solid var(--border-color); font-size: 0.95rem; border-radius: var(--radius-md);" placeholder="🔍 搜尋物品名稱或取得方式 (例如: 寶可飯糰、團戰、釣魚)...">
+    </div>
+
+    <div id="item-filters" style="display: flex; gap: 0.45rem; flex-wrap: wrap; margin-bottom: 1.5rem;"></div>
+
+    <div id="items-list"></div>
+
+    <div id="items-empty" class="empty-state" style="display: none;">
+      <div class="empty-icon">🎒</div>
+      <div class="empty-title">找不到符合的物品</div>
+      <div class="empty-desc">請嘗試其他關鍵字或切換分類。</div>
+    </div>
+  </main>
+
+  <!-- Site Footer -->
+  <footer class="site-footer">
+    <p>© 2026 本站由玩家自發性維護，非官方（伺服器管理團隊）直接運營。</p>
+  </footer>
+
+  <script src="data/items.js"></script>
+  <script src="data/database.js"></script>
+  <script src="js/core.js"></script>
+  <script src="js/items.js"></script>
+</body>
+</html>
