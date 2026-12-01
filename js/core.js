@@ -88,7 +88,7 @@ const Core = {
   },
 
   clearDrafts() {
-    ['config', 'announcements', 'commands', 'pokemon', 'poke', 'guides', 'donate'].forEach(k => {
+    ['config', 'announcements', 'commands', 'pokemon', 'poke', 'guides', 'donate', 'items'].forEach(k => {
       localStorage.removeItem('draft_' + k);
     });
   },
@@ -181,6 +181,28 @@ const Core = {
 document.addEventListener('DOMContentLoaded', () => {
   Core.setupCommonUI();
 });
+
+// 隱藏入口：連點頁尾版權文字 5 次開啟屬性相剋計算機（兩次點擊間隔超過 2 秒就重新計算）
+(function setupHiddenTypeChart() {
+  const NEEDED = 5;
+  const MAX_GAP_MS = 2000;
+  document.addEventListener('DOMContentLoaded', () => {
+    const text = Array.from(document.querySelectorAll('.site-footer p')).find(p => p.textContent.includes('©'));
+    if (!text) return;
+    text.style.userSelect = 'none';
+    let count = 0;
+    let last = 0;
+    text.addEventListener('click', () => {
+      const now = Date.now();
+      count = now - last > MAX_GAP_MS ? 1 : count + 1;
+      last = now;
+      if (count >= NEEDED) {
+        count = 0;
+        window.location.href = window.location.protocol.startsWith('http') ? 'type-chart' : 'type-chart.html';
+      }
+    });
+  });
+})();
 
 // 頁面切換淡出：點擊站內連結時先淡出（0.3 秒）再跳轉；淡入由 css/main.css 的 body 動畫負責
 (function setupPageTransition() {

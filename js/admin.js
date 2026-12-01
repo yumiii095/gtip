@@ -307,6 +307,11 @@ const FS = {
         await this.writeFile(['data', 'poke.json'], JSON.stringify(data.pokemon, null, 2));
       }
 
+      // 6.5 items.js（物品清單；讀取失敗時不寫，避免蓋掉原檔）
+      if (data.items && Array.isArray(data.items.sections)) {
+        await this.writeFile(['data', 'items.js'], Admin.serializeItems(data.items));
+      }
+
       // 7. database.js (Offline bundled cache)
       const dbContent = '// Auto-generated offline database cache\n' +
         'window.INITIAL_DATABASE = {\n' +
@@ -346,6 +351,7 @@ const Admin = {
   pokeSearchQuery: '',
   expandedCommandIndices: new Set(),
   draggedCmdIndex: null,
+  draggedCategory: null,
 
   // Commands Grouping & Categories
   commandsViewMode: 'category', // 'category' or 'time'
@@ -436,6 +442,7 @@ const Admin = {
     this.data.guides = await Core.loadJSON('guides', 'data/guides.json') || [];
     this.data.beginner = await Core.loadJSON('beginner', 'data/beginner.json') || null;
     this.data.donate = await Core.loadJSON('donate', 'data/donate.json') || { packages: [] };
+    this.data.items = await this.loadItemsData(); // js/admin-items.js
 
     // 2. Render all panels
     this.renderConfigForm();
@@ -445,6 +452,7 @@ const Admin = {
     this.renderGuidesList();
     this.renderBeginnerPanel();
     this.renderDonateList();
+    this.setupItemsPanel();
     this.setupExportActions();
 
     // 3. Initialize File System Access handler
@@ -514,7 +522,7 @@ const Admin = {
       { val: 'beginner.html', label: '🔰 新手專區 (beginner.html)' },
       { val: 'commands.html', label: '⌨️ 指令速查 (commands.html)' },
       { val: 'pokedex.html', label: '📖 寶可夢圖鑑 (pokedex.html)' },
-      { val: 'type-chart.html', label: '⚔️ 屬性相剋 (type-chart.html)' },
+      { val: 'items.html', label: '🎒 物品清單 (items.html)' },
       { val: 'guides.html', label: '🧭 攻略專區 (guides.html)' },
       { val: 'donate.html', label: '💖 贊助支持 (donate.html)' }
     ];
@@ -730,6 +738,63 @@ const Admin = {
     Core.showToast(`🗑️ 已刪除分類 [ ${catName} ]`);
   },
 
+  // 指令分類拖曳排序（只有按住 ⠿ 把手時才能拖）
+  bindCategoryDrag(groupEl, handle, cat) {
+    const clearMarks = () => document.querySelectorAll('.cmd-accordion-group')
+      .forEach(el => el.classList.remove('cat-over-top', 'cat-over-bottom'));
+
+    handle.addEventListener('click', (e) => e.stopPropagation());
+    handle.addEventListener('mouseenter', () => { groupEl.draggable = true; });
+    handle.addEventListener('mouseleave', () => { groupEl.draggable = false; });
+
+    groupEl.addEventListener('dragstart', (e) => {
+      if (e.target !== groupEl) return; // 分類內的指令卡片拖曳
+      this.draggedCategory = cat;
+      e.dataTransfer.effectAllowed = 'move';
+      e.dataTransfer.setData('text/plain', cat);
+      groupEl.classList.add('cat-dragging');
+    });
+
+    groupEl.addEventListener('dragend', (e) => {
+      if (e.target !== groupEl) return;
+      this.draggedCategory = null;
+      groupEl.draggable = false;
+      groupEl.classList.remove('cat-dragging');
+      clearMarks();
+    });
+
+    groupEl.addEventListener('dragover', (e) => {
+      if (!this.draggedCategory) return;
+      e.preventDefault();
+      e.dataTransfer.dropEffect = 'move';
+      clearMarks();
+      if (this.draggedCategory === cat) return;
+      const down = this.commandCategories.indexOf(this.draggedCategory) < this.commandCategories.indexOf(cat);
+      groupEl.classList.add(down ? 'cat-over-bottom' : 'cat-over-top');
+    });
+
+    groupEl.addEventListener('drop', (e) => {
+      if (!this.draggedCategory) return;
+      e.preventDefault();
+      const from = this.draggedCategory;
+      this.draggedCategory = null;
+      this.reorderCommandCategory(from, cat);
+    });
+  },
+
+  reorderCommandCategory(fromName, toName) {
+    const list = this.data.config.commandCategories || [];
+    const from = list.findIndex(c => c.name === fromName);
+    const to = list.findIndex(c => c.name === toName);
+    if (from < 0 || to < 0 || from === to) return;
+    const [moved] = list.splice(from, 1);
+    list.splice(to, 0, moved);
+    this.initCommandCategories();
+    this.renderCommandsList();
+    Core.saveDraft('config', this.data.config);
+    Core.showToast(`✅ 已調整分類 [ ${fromName} ] 的順序，記得儲存`);
+  },
+
   renderCommandsList() {
     const container = document.getElementById('admin-commands-list');
     if (!container) return;
@@ -788,9 +853,11 @@ const Admin = {
       item.addEventListener('dragend', () => {
         item.classList.remove('dragging');
         document.querySelectorAll('.editable-item.drag-over').forEach(el => el.classList.remove('drag-over'));
+        Admin.draggedCmdIndex = null;
       });
 
       item.addEventListener('dragover', (e) => {
+        if (Admin.draggedCategory) return; // 拖曳分類時交給分類處理
         e.preventDefault();
         e.dataTransfer.dropEffect = 'move';
         if (Admin.draggedCmdIndex !== null && Admin.draggedCmdIndex !== idx) {
@@ -803,6 +870,7 @@ const Admin = {
       });
 
       item.addEventListener('drop', (e) => {
+        if (Admin.draggedCategory) return;
         e.preventDefault();
         item.classList.remove('drag-over');
         const fromIdx = Admin.draggedCmdIndex;
@@ -888,6 +956,7 @@ const Admin = {
 
         headerEl.innerHTML = `
           <div class="cmd-accordion-title-wrap" style="display: flex; align-items: center; gap: 0.75rem;">
+            <span class="cmd-drag-handle cat-drag-handle" title="按住上下拖曳排序分類">⠿</span>
             <span style="font-size: 1.3rem;">${meta.icon}</span>
             <span style="font-size: 1.05rem; font-weight: 800; color: var(--text-main);">${cat}</span>
           </div>
@@ -926,6 +995,8 @@ const Admin = {
             bodyEl.appendChild(renderCommandCard(cmd, index));
           });
         }
+
+        this.bindCategoryDrag(groupEl, headerEl.querySelector('.cat-drag-handle'), cat);
 
         groupEl.appendChild(headerEl);
         groupEl.appendChild(bodyEl);
@@ -1558,7 +1629,8 @@ const Admin = {
   getSelectionInfo() {
     // 1. Check active input / textarea
     const active = document.activeElement;
-    if (active && !(active.classList && active.classList.contains('wt-custom-key-input')) &&
+    // 物品清單是純文字欄位，不顯示排版工具列
+    if (active && !(active.classList && active.classList.contains('wt-custom-key-input')) && !active.closest('#panel-items') &&
         (active.tagName === 'TEXTAREA' || (active.tagName === 'INPUT' && active.type === 'text'))) {
       const start = active.selectionStart;
       const end = active.selectionEnd;
@@ -2344,9 +2416,41 @@ const Admin = {
           if (file) {
             await Admin.handleModalGuideImageUpload(file);
           }
-          break;
+          return;
         }
       }
+      // 貼上網頁／內文的 HTML 時，去掉背景色與文字顏色，避免出現白底
+      // 在彩色框（提示框等）裡貼上：瀏覽器會自動補上編輯框的白色背景，所以一律用純文字
+      const sel0 = window.getSelection();
+      const anchor = sel0 && sel0.anchorNode && (sel0.anchorNode.nodeType === 1 ? sel0.anchorNode : sel0.anchorNode.parentElement);
+      if (anchor && anchor.closest && anchor.closest('.tip-box, .warn-box, .info-box, [class*="-box"]')) {
+        const plain = clipboardData.getData('text/plain');
+        if (plain) {
+          e.preventDefault();
+          document.execCommand('insertText', false, plain.replace(/\r?\n/g, ' '));
+          return;
+        }
+      }
+      const html = clipboardData.getData('text/html');
+      if (html) {
+        e.preventDefault();
+        const doc = new DOMParser().parseFromString(html, 'text/html');
+        doc.querySelectorAll('script, style, meta, link').forEach(n => n.remove());
+        doc.querySelectorAll('[style]').forEach(n => {
+          ['background', 'background-color', 'background-image', 'color'].forEach(p => n.style.removeProperty(p));
+          if (!n.getAttribute('style').trim()) n.removeAttribute('style');
+        });
+        doc.querySelectorAll('[bgcolor]').forEach(n => n.removeAttribute('bgcolor'));
+        doc.querySelectorAll('font[color]').forEach(n => n.removeAttribute('color'));
+        document.execCommand('insertHTML', false, doc.body.innerHTML);
+      }
+      // 保險：貼完後清掉瀏覽器自動補的白底
+      setTimeout(() => {
+        editor.querySelectorAll('[style*="background-color: rgb(255, 255, 255)"]').forEach(n => {
+          n.style.removeProperty('background-color');
+          if (!(n.getAttribute('style') || '').trim()) n.removeAttribute('style');
+        });
+      }, 0);
     });
 
     editor.addEventListener('dragover', (e) => {

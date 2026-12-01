@@ -19,7 +19,7 @@
     ['beginner',   '🔰 新手專區',   '快捷鍵、新手開局、家園與領地防護、常見問答', '新手 入門 開局 快捷鍵 領地防護 常見問答 faq'],
     ['commands',   '⌨️ 指令查詢',   '所有伺服器指令，一鍵複製', '指令 速查 command 複製 分類'],
     ['pokedex',    '📖 寶可夢圖鑑', '寶可夢刷新地點、掉落物、群系與稀有度', '圖鑑 寶可夢 刷新地點 刷新 出沒 掉落物 群系 稀有度 spawn pokedex'],
-    ['type-chart', '⚔️ 屬性相剋',   '屬性相剋表，查弱點與抵抗', '屬性 相剋 剋制 弱點 抵抗 type 倍率'],
+    ['items',      '🎒 物品清單',   '精靈球、進化石、釣具等物品與取得方式', '物品 道具 清單 精靈球 進化石 釣竿 釣具 item'],
     ['guides',     '🧭 攻略專區',   '進階攻略與教學文章', '攻略 教學 進階 文章'],
     ['donate',     '💝 贊助支持',   '贊助方式與支持伺服器', '贊助 捐款 支持 donate vip']
   ];
@@ -53,7 +53,7 @@
     [/^\/(onlinereward|lbl)/, '在線獎勵 獎勵 幸運方塊']
   ];
 
-  const QUICK_TAGS = ['傳送', '領地', '培育屋', '刷新地點', '屬性相剋', '快捷鍵', '郵件', '道館'];  // 每個詞都要確保搜得到結果
+  const QUICK_TAGS = ['傳送', '領地', '培育屋', '刷新地點', '物品清單', '快捷鍵', '郵件', '道館'];  // 每個詞都要確保搜得到結果
 
   const plain = (html) => {
     if (!html) return '';
@@ -229,7 +229,7 @@
   function run() {
     const q = input.value.trim();
     const my = ++seq;
-    if (!q) { renderHints(); openPanel(); return; }
+    if (!q) { closePanel(); return; }
     if (!engines) {                     // 第一次搜尋需要載入資料，先給提示
       panel.innerHTML = '<div class="ss-empty">搜尋資料載入中…</div>';
       openPanel();
