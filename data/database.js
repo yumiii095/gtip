@@ -36,16 +36,16 @@ window.INITIAL_DATABASE = {
       "icon": "🎮"
     },
     {
-      "name": "方向雷達",
-      "icon": "📡"
+      "name": "任務/獎勵",
+      "icon": "🎁"
     },
     {
       "name": "社交",
       "icon": "💬"
     },
     {
-      "name": "任務/獎勵",
-      "icon": "🎁"
+      "name": "方向雷達",
+      "icon": "📡"
     },
     {
       "name": "領地",
@@ -103,6 +103,20 @@ window.INITIAL_DATABASE = {
 },
   announcements: [],
   commands: [
+  {
+    "name": "/pass",
+    "category": "任務/獎勵",
+    "permission": "所有玩家",
+    "syntax": "/pass",
+    "description": "開啟通行證"
+  },
+  {
+    "name": "/recycle",
+    "category": "任務/獎勵",
+    "permission": "所有玩家",
+    "syntax": "/recycle",
+    "description": "開啟回收站"
+  },
   {
     "name": "/cobblemonconfig",
     "category": "個人功能",
@@ -214,13 +228,6 @@ window.INITIAL_DATABASE = {
     "permission": "所有玩家",
     "syntax": "/res tp",
     "description": "傳送到指定領地（例如 /res tp home）"
-  },
-  {
-    "name": "/crate keys",
-    "category": "經濟",
-    "permission": "所有玩家",
-    "syntax": "/crate keys",
-    "description": "查看自身擁有的各種抽獎箱鑰匙"
   },
   {
     "name": "[i]",
@@ -454,6 +461,13 @@ window.INITIAL_DATABASE = {
     "description": "查詢幸運方塊累計開啟次數與保底進度"
   },
   {
+    "name": "/onlinereward",
+    "category": "任務/獎勵",
+    "permission": "所有玩家",
+    "syntax": "/onlinereward",
+    "description": "查看今天的在線獎勵進度（達到檔位後系統會自動寄出獎勵，每檔每天一次）"
+  },
+  {
     "name": "/bingo",
     "category": "任務/獎勵",
     "permission": "所有玩家",
@@ -473,13 +487,6 @@ window.INITIAL_DATABASE = {
     "permission": "所有玩家",
     "syntax": "/cosmetic",
     "description": "快速開啟個人衣櫥／時裝介面"
-  },
-  {
-    "name": "/onlinereward",
-    "category": "任務/獎勵",
-    "permission": "所有玩家",
-    "syntax": "/onlinereward",
-    "description": "查看今天的在線獎勵進度（達到檔位後系統會自動寄出獎勵，每檔每天一次）"
   },
   {
     "name": "/edithome",
@@ -634,6 +641,13 @@ window.INITIAL_DATABASE = {
     "permission": "所有玩家",
     "syntax": "/crate preview [箱子]",
     "description": "預覽箱子的獎品、機率與開啟方式（例如 /crate preview halloween），不扣鑰匙"
+  },
+  {
+    "name": "/crate keys",
+    "category": "經濟",
+    "permission": "所有玩家",
+    "syntax": "/crate keys",
+    "description": "查看自身擁有的各種抽獎箱鑰匙"
   },
   {
     "name": "/crate open",
@@ -819,15 +833,6 @@ window.INITIAL_DATABASE = {
   }
 ],
   guides: [
-  {
-    "title": "000",
-    "category": "新手教學",
-    "author": "",
-    "updatedAt": "2026-12-03",
-    "summary": "",
-    "content": "123",
-    "coverImage": ""
-  },
   {
     "title": "月月熊探寶",
     "category": "休閒玩法",
@@ -1048,33 +1053,7 @@ window.INITIAL_DATABASE = {
   donate: {
   "disclaimer": "本站中出現的廣告或推薦連結僅供參考。本站與該廣告主無實質法律代理關係。本站不負責驗證第三方服務的安全性或有效性，請玩家購買前務必自行查證或以伺服器公告為準。",
   "contactNote": "贊助後請於 Discord 建立開單頻道（Ticket）回報您的交易資訊以領取回饋。",
-  "packages": [
-    {
-      "name": "全新贊助方案",
-      "price": "NT$ 100",
-      "badge": "",
-      "description": "方案描述說明",
-      "perks": [
-        "特色權益一",
-        "特色權益二",
-        "1",
-        "1",
-        "1",
-        "1",
-        "1",
-        "1",
-        "1",
-        "1",
-        "1",
-        "1",
-        "1",
-        "1",
-        "1",
-        "1",
-        "1"
-      ]
-    }
-  ]
+  "packages": []
 },
   beginner: {
   "shortcuts": [

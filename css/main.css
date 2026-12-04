@@ -411,6 +411,29 @@ body {
   z-index: 999;
 }
 
+/* 搜尋欄清除鍵（js/core.js 產生） */
+.search-field { position: relative; }
+.search-field > input { display: block; padding-right: 3rem !important; }
+.search-clear {
+  position: absolute;
+  right: 0.5rem;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 30px;
+  height: 30px;
+  border: 0;
+  border-radius: 50%;
+  background: #e2e8f0;
+  color: #475569;
+  font-size: 0.85rem;
+  font-weight: 800;
+  line-height: 1;
+  cursor: pointer;
+}
+.search-clear:hover { background: #cbd5e1; color: #0f172a; }
+/* 欄位空白時（顯示提示文字）不顯示清除鍵 */
+.search-field > input:placeholder-shown + .search-clear { display: none; }
+
 /* 一鍵回到最上面（js/core.js 產生） */
 .back-to-top {
   position: fixed;

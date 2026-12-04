@@ -1,5 +1,19 @@
 [
   {
+    "name": "/pass",
+    "category": "任務/獎勵",
+    "permission": "所有玩家",
+    "syntax": "/pass",
+    "description": "開啟通行證"
+  },
+  {
+    "name": "/recycle",
+    "category": "任務/獎勵",
+    "permission": "所有玩家",
+    "syntax": "/recycle",
+    "description": "開啟回收站"
+  },
+  {
     "name": "/cobblemonconfig",
     "category": "個人功能",
     "permission": "所有玩家",
@@ -110,13 +124,6 @@
     "permission": "所有玩家",
     "syntax": "/res tp",
     "description": "傳送到指定領地（例如 /res tp home）"
-  },
-  {
-    "name": "/crate keys",
-    "category": "經濟",
-    "permission": "所有玩家",
-    "syntax": "/crate keys",
-    "description": "查看自身擁有的各種抽獎箱鑰匙"
   },
   {
     "name": "[i]",
@@ -350,6 +357,13 @@
     "description": "查詢幸運方塊累計開啟次數與保底進度"
   },
   {
+    "name": "/onlinereward",
+    "category": "任務/獎勵",
+    "permission": "所有玩家",
+    "syntax": "/onlinereward",
+    "description": "查看今天的在線獎勵進度（達到檔位後系統會自動寄出獎勵，每檔每天一次）"
+  },
+  {
     "name": "/bingo",
     "category": "任務/獎勵",
     "permission": "所有玩家",
@@ -369,13 +383,6 @@
     "permission": "所有玩家",
     "syntax": "/cosmetic",
     "description": "快速開啟個人衣櫥／時裝介面"
-  },
-  {
-    "name": "/onlinereward",
-    "category": "任務/獎勵",
-    "permission": "所有玩家",
-    "syntax": "/onlinereward",
-    "description": "查看今天的在線獎勵進度（達到檔位後系統會自動寄出獎勵，每檔每天一次）"
   },
   {
     "name": "/edithome",
@@ -530,6 +537,13 @@
     "permission": "所有玩家",
     "syntax": "/crate preview [箱子]",
     "description": "預覽箱子的獎品、機率與開啟方式（例如 /crate preview halloween），不扣鑰匙"
+  },
+  {
+    "name": "/crate keys",
+    "category": "經濟",
+    "permission": "所有玩家",
+    "syntax": "/crate keys",
+    "description": "查看自身擁有的各種抽獎箱鑰匙"
   },
   {
     "name": "/crate open",

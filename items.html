@@ -15,7 +15,10 @@
     .items-table th, .items-table td { text-align: left; vertical-align: top; padding: 0.55rem 0.65rem; border-bottom: 1px solid var(--border-color); line-height: 1.6; overflow-wrap: anywhere; white-space: pre-line; }
     .items-table th { background: #f8fafc; color: var(--text-muted); font-size: 0.82rem; white-space: nowrap; }
     /* 往下捲動時表頭停在導覽列下方；--header-h 由 js/items.js 量測 */
-    .items-table th { position: sticky; top: var(--header-h, 65px); z-index: 5; box-shadow: 0 1px 0 var(--border-color), 0 3px 6px -4px rgba(15, 23, 42, 0.25); }
+    .items-table th { position: sticky; top: var(--header-h, 65px); z-index: 5; box-shadow: 0 4px 8px -4px rgba(15, 23, 42, 0.35); }
+    /* 表頭用深綠底白字，和內容清楚區分 */
+    .items-table th { background: #15803d; color: #fff; font-size: 0.95rem; font-weight: 800; letter-spacing: 0.04em; padding: 0.65rem; border-bottom: 0; }
+    .items-table th + th { border-left: 1px solid rgba(255, 255, 255, 0.35); }
     .items-table td:first-child { width: 45%; font-weight: 600; color: var(--text-main); }
     /* 有第三欄（合成配方）的表格：重新分配欄寬；手機上把配方疊在出處下方 */
     .items-table-wide { table-layout: fixed; }

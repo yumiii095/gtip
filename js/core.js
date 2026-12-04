@@ -204,6 +204,37 @@ document.addEventListener('DOMContentLoaded', () => {
   });
 })();
 
+// 搜尋欄清除鍵：有輸入文字時右側出現 ✕（首頁全站搜尋有自己的清除鍵）
+(function setupSearchClear() {
+  document.addEventListener('DOMContentLoaded', () => {
+    ['item-search', 'command-search', 'pokedex-search'].forEach(id => {
+      const input = document.getElementById(id);
+      if (!input) return;
+      const wrap = document.createElement('div');
+      wrap.className = 'search-field';
+      input.parentNode.insertBefore(wrap, input);
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'search-clear';
+      btn.title = '清除';
+      btn.setAttribute('aria-label', '清除搜尋');
+      btn.textContent = '✕';
+      wrap.append(input, btn);
+
+      // 用 input 事件通知各頁重新篩選
+      const clear = () => {
+        if (!input.value) return;
+        input.value = '';
+        input.dispatchEvent(new Event('input', { bubbles: true }));
+      };
+      btn.addEventListener('click', () => { clear(); input.focus(); });
+      input.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && !e.isComposing) { e.preventDefault(); clear(); }
+      });
+    });
+  });
+})();
+
 // 一鍵回到最上面：往下捲超過一段距離後，右下角出現按鈕
 (function setupBackToTop() {
   const SHOW_AFTER = 400;
