@@ -104,6 +104,13 @@ window.INITIAL_DATABASE = {
   announcements: [],
   commands: [
   {
+    "name": "/plw",
+    "category": "個人功能",
+    "permission": "所有玩家",
+    "syntax": "/plw",
+    "description": "開啟地標頁面"
+  },
+  {
     "name": "/pass",
     "category": "任務/獎勵",
     "permission": "所有玩家",
