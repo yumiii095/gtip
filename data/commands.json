@@ -1,5 +1,12 @@
 [
   {
+    "name": "/cobblemonconfig",
+    "category": "個人功能",
+    "permission": "所有玩家",
+    "syntax": "/cobblemonconfig",
+    "description": "寶可夢細節配置"
+  },
+  {
     "name": "/wt",
     "category": "任務/獎勵",
     "permission": "所有玩家",

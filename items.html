@@ -9,14 +9,55 @@
     .items-section { padding: 1.1rem 1.25rem; margin-bottom: 1.25rem; }
     .items-section h2 { font-size: 1.15rem; font-weight: 800; color: var(--text-main); margin-bottom: 0.75rem; }
     .items-section h3 { font-size: 0.95rem; font-weight: 800; color: var(--primary-text); margin: 1rem 0 0.5rem; }
-    .items-table-wrap { overflow-x: auto; }
+    /* 不可在這裡設 overflow，否則表頭無法固定在畫面上方 */
+    .items-table-wrap { position: relative; }
     .items-table { width: 100%; border-collapse: collapse; font-size: 0.92rem; }
     .items-table th, .items-table td { text-align: left; vertical-align: top; padding: 0.55rem 0.65rem; border-bottom: 1px solid var(--border-color); line-height: 1.6; overflow-wrap: anywhere; white-space: pre-line; }
     .items-table th { background: #f8fafc; color: var(--text-muted); font-size: 0.82rem; white-space: nowrap; }
+    /* 往下捲動時表頭停在導覽列下方；--header-h 由 js/items.js 量測 */
+    .items-table th { position: sticky; top: var(--header-h, 65px); z-index: 5; box-shadow: 0 1px 0 var(--border-color), 0 3px 6px -4px rgba(15, 23, 42, 0.25); }
     .items-table td:first-child { width: 45%; font-weight: 600; color: var(--text-main); }
+    /* 有第三欄（合成配方）的表格：重新分配欄寬；手機上把配方疊在出處下方 */
+    .items-table-wide { table-layout: fixed; }
+    .items-table-wide th:nth-child(1) { width: 24%; }
+    .items-table-wide th:nth-child(2) { width: 34%; }
+    @media (max-width: 640px) {
+      .items-table-wide, .items-table-wide tbody { display: block; }
+      .items-table-wide thead { display: none; }
+      .items-table-wide tr { display: grid; grid-template-columns: 36% minmax(0, 1fr); border-bottom: 1px solid var(--border-color); }
+      .items-table-wide td { border-bottom: 0; }
+      .items-table-wide td:first-child { width: auto; grid-row: span 2; }
+      .items-table-wide td:nth-child(3) { grid-column: 2; padding-top: 0; font-size: 0.85rem; color: var(--text-muted); }
+      .items-table-wide td:nth-child(3):empty { display: none; }
+      .mc-list { --mc: 28px; padding-top: 0.35rem; }
+      .mc-body { gap: 4px; padding: 4px; }
+    }
+    /* 合成配方圖（仿遊戲工作台） */
+    .mc-list { --mc: 34px; display: flex; flex-direction: column; gap: 0.6rem; white-space: normal; }
+    .mc-label { display: block; font-size: 0.76rem; color: var(--text-muted); margin-bottom: 2px; }
+    .mc-body { display: inline-flex; align-items: center; gap: 8px; padding: 6px; background: #c6c6c6; border-radius: 4px; max-width: 100%; }
+    .mc-grid { display: grid; grid-template-columns: repeat(3, var(--mc)); }
+    .mc-line { display: flex; flex-wrap: wrap; }
+    .mc-slot { position: relative; display: block; flex: none; width: var(--mc); height: var(--mc); background: #8b8b8b; border: 2px solid; border-color: #373737 #fff #fff #373737; }
+    .mc-icon { position: absolute; inset: 2px; display: none; }
+    .mc-icon.on { display: block; }
+    .mc-icon img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: top; image-rendering: pixelated; }
+    .mc-arrow { color: #6b6b6b; font-size: 1.3rem; line-height: 1; }
+    .mc-out { position: relative; display: block; flex: none; }
+    .mc-count { position: absolute; right: 1px; bottom: -1px; color: #fff; font-size: 0.82rem; line-height: 1.2; text-shadow: 1px 1px 0 #333, -1px 0 0 #333, 0 -1px 0 #333; pointer-events: none; }
+    .mc-text { margin-top: 0.4rem; font-size: 0.8rem; font-weight: 400; color: var(--text-muted); }
     .items-table code { font-family: var(--font-mono, monospace); background: var(--primary-light); color: var(--primary-text); padding: 1px 6px; border-radius: 4px; }
     .items-table mark { background: #fef08a; color: inherit; border-radius: 3px; }
+    .items-divider { margin: 0.5rem 0 1rem; padding-top: 0.75rem; border-top: 2px dashed var(--border-color); font-weight: 800; font-size: 0.92rem; color: var(--text-muted); }
     .items-note { margin-top: 0.6rem; font-size: 0.85rem; color: var(--text-muted); }
+    /* 其他模組可合成物品 */
+    .items-table td:first-child { overflow-wrap: anywhere; }
+    .items-table-extra { table-layout: fixed; }
+    .items-table-extra th:first-child, .items-table-extra td:first-child { width: 32%; }
+    .items-table-extra td:nth-child(2) { white-space: normal; }
+    .items-filter-label { flex-basis: 100%; margin-top: 0.35rem; font-size: 0.8rem; font-weight: 800; color: var(--text-muted); }
+    .items-more { display: block; margin: 0.9rem auto 0; }
+    .mc-noicon { display: flex; width: 100%; height: 100%; align-items: center; justify-content: center; color: #fff; font-size: 0.8rem; font-weight: 800; }
   </style>
 </head>
 <body>
@@ -67,6 +108,8 @@
   </footer>
 
   <script src="data/items.js"></script>
+  <script src="data/recipes.js"></script>
+  <script src="data/items-extra.js"></script>
   <script src="data/database.js"></script>
   <script src="js/core.js"></script>
   <script src="js/items.js"></script>

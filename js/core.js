@@ -204,6 +204,29 @@ document.addEventListener('DOMContentLoaded', () => {
   });
 })();
 
+// 一鍵回到最上面：往下捲超過一段距離後，右下角出現按鈕
+(function setupBackToTop() {
+  const SHOW_AFTER = 400;
+  document.addEventListener('DOMContentLoaded', () => {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'back-to-top';
+    btn.title = '回到最上面';
+    btn.setAttribute('aria-label', '回到最上面');
+    btn.textContent = '↑';
+    document.body.appendChild(btn);
+
+    const update = () => btn.classList.toggle('show', window.scrollY > SHOW_AFTER);
+    window.addEventListener('scroll', update, { passive: true });
+    update();
+
+    btn.addEventListener('click', () => {
+      const reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      window.scrollTo({ top: 0, behavior: reduce ? 'auto' : 'smooth' });
+    });
+  });
+})();
+
 // 頁面切換淡出：點擊站內連結時先淡出（0.3 秒）再跳轉；淡入由 css/main.css 的 body 動畫負責
 (function setupPageTransition() {
   const FADE_OUT_MS = 300;

@@ -48,6 +48,8 @@ const Exporter = {
       'js/type-chart.js',
       'js/items.js',
       'data/items.js',
+      'data/recipes.js',
+      'data/items-extra.js',
       'js/guides.js',
       'js/donate.js',
       'js/admin.js',
@@ -167,7 +169,12 @@ const Exporter = {
 
     // (b) 補充：掃描資料中引用到的圖片路徑並逐一抓取（沒連結資料夾、或資料夾內缺檔時也能補上）
     try {
-      const refText = JSON.stringify(currentData || {});
+      let refText = JSON.stringify(currentData || {});
+      // 合成配方圖用到的圖示路徑寫在 data/recipes.js 與 data/items-extra.js
+      for (const file of ['data/recipes.js', 'data/items-extra.js']) {
+        const rcRes = await fetch(file + '?t=' + Date.now());
+        if (rcRes.ok) refText += await rcRes.text();
+      }
       const refs = new Set((refText.match(/images\/[^"'\s)\\<>]+?\.(?:png|jpe?g|gif|webp|svg)/gi) || []));
       for (const path of refs) {
         if (zip.file(path)) continue; // 已經打包
