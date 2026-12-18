@@ -287,3 +287,62 @@ document.addEventListener('DOMContentLoaded', () => {
     if (e.persisted) document.body.classList.remove('page-leaving');
   });
 })();
+
+// 圖片點擊放大檢視（攻略閱讀頁與新手專區圖片）
+(function setupImageLightbox() {
+  const SELECTOR = '#reader-content img, #beginner-steps-container img, #beginner-safety-grid img, #beginner-faq-container img';
+  let overlay = null;
+  let imgEl = null;
+  let captionEl = null;
+
+  function ensureOverlay() {
+    if (overlay) return;
+    overlay = document.createElement('div');
+    overlay.className = 'img-lightbox';
+    overlay.setAttribute('role', 'dialog');
+    overlay.setAttribute('aria-modal', 'true');
+    overlay.setAttribute('aria-label', '放大檢視圖片');
+    overlay.innerHTML = `
+      <button type="button" class="img-lightbox-close" aria-label="關閉">✕</button>
+      <img class="img-lightbox-img" alt="">
+      <div class="img-lightbox-caption" style="display: none;"></div>
+    `;
+    imgEl = overlay.querySelector('.img-lightbox-img');
+    captionEl = overlay.querySelector('.img-lightbox-caption');
+
+    overlay.addEventListener('click', close);
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && overlay.classList.contains('open')) close();
+    });
+    document.body.appendChild(overlay);
+  }
+
+  function open(src, alt) {
+    ensureOverlay();
+    imgEl.src = src;
+    imgEl.alt = alt || '';
+    const cleanAlt = (alt || '').trim();
+    if (cleanAlt && cleanAlt !== '圖片') {
+      captionEl.textContent = cleanAlt;
+      captionEl.style.display = 'block';
+    } else {
+      captionEl.textContent = '';
+      captionEl.style.display = 'none';
+    }
+    overlay.classList.add('open');
+    document.body.style.overflow = 'hidden';
+  }
+
+  function close() {
+    if (!overlay || !overlay.classList.contains('open')) return;
+    overlay.classList.remove('open');
+    document.body.style.overflow = '';
+  }
+
+  document.addEventListener('click', (e) => {
+    const target = e.target && e.target.closest ? e.target.closest(SELECTOR) : null;
+    if (!target || !target.src) return;
+    e.preventDefault();
+    open(target.currentSrc || target.src, target.alt);
+  });
+})();

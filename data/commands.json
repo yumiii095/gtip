@@ -1,5 +1,12 @@
 [
   {
+    "name": "<party:1>",
+    "category": "展示",
+    "permission": "所有玩家",
+    "syntax": "<party:1>",
+    "description": "展示指定隊伍欄位的寶可夢（如<party:3>對應隊伍欄位3）"
+  },
+  {
     "name": "/plw",
     "category": "個人功能",
     "permission": "所有玩家",

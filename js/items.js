@@ -1,16 +1,62 @@
 /**
- * 物品清單頁：資料在 data/items.js（window.ITEMS_DATA）
+ * 物品清單頁（攻略本分章無框圖鑑）：資料在 data/items.js（window.ITEMS_DATA）
  */
 document.addEventListener('DOMContentLoaded', () => {
   const list = document.getElementById('items-list');
   const empty = document.getElementById('items-empty');
   const search = document.getElementById('item-search');
   const filters = document.getElementById('item-filters');
+  const detailWrap = document.getElementById('item-detail-wrap');
+  const detail = document.getElementById('item-detail');
   const sections = (window.ITEMS_DATA && window.ITEMS_DATA.sections) || [];
 
-  let active = 'all';
+  // 分類色標配色（攻略本分章）
+  const PALETTE_LIST = [
+    { accent: '#c2410c', soft: '#fff7ed', line: '#fed7aa' }, // 暖磚紅
+    { accent: '#be123c', soft: '#fff1f2', line: '#fecdd3' }, // 莓紅
+    { accent: '#15803d', soft: '#f0fdf4', line: '#bbf7d0' }, // 森林綠
+    { accent: '#b91c1c', soft: '#fef2f2', line: '#fecaca' }, // 赤紅
+    { accent: '#4338ca', soft: '#eef2ff', line: '#c7d2fe' }, // 藍紫
+    { accent: '#a21caf', soft: '#fdf4ff', line: '#f5d0fe' }, // 紫紅
+    { accent: '#b45309', soft: '#fffbeb', line: '#fde68a' }, // 琥珀金
+    { accent: '#0f766e', soft: '#f0fdfa', line: '#99f6e4' }, // 青綠
+    { accent: '#6d28d9', soft: '#f5f3ff', line: '#ddd6fe' }, // 靛紫
+    { accent: '#0369a1', soft: '#f0f9ff', line: '#bae6fd' }, // 海洋藍
+    { accent: '#334155', soft: '#f1f5f9', line: '#cbd5e1' }, // 鋼藍灰
+    { accent: '#4d7c0f', soft: '#f7fee7', line: '#d9f99d' }, // 橄欖綠
+    { accent: '#9a3412', soft: '#fff7ed', line: '#fed7aa' }, // 赭土褐
+    { accent: '#047857', soft: '#ecfdf5', line: '#a7f3d0' }, // 翠綠
+    { accent: '#9d174d', soft: '#fdf2f8', line: '#fbcfe8' }  // 玫瑰紫
+  ];
 
-  // 固定表頭要貼在導覽列下方，導覽列高度會隨螢幕寬度改變
+  const TITLE_COLORS = {
+    '精靈球': PALETTE_LIST[0],
+    '回復與食用道具': PALETTE_LIST[1],
+    '培育道具': PALETTE_LIST[2],
+    '對戰攜帶道具': PALETTE_LIST[3],
+    '進化道具': PALETTE_LIST[4],
+    '超級進化石': PALETTE_LIST[5],
+    'Z 純晶': PALETTE_LIST[6],
+    '屬性寶石、碎片、隕石': PALETTE_LIST[7],
+    '傳說與特殊寶可夢道具': PALETTE_LIST[8],
+    '釣魚': PALETTE_LIST[9],
+    '工具與裝置': PALETTE_LIST[10],
+    '可製作的設施與配方材料': PALETTE_LIST[11],
+    '雕塑、署名、建造用具': PALETTE_LIST[12],
+    '貨幣、方塊、箱子、券': PALETTE_LIST[6],
+    '食材與 Minecraft 一般物品': PALETTE_LIST[13],
+    '收藏畫': PALETTE_LIST[14]
+  };
+  const EXTRA_COLOR = { accent: '#0e7490', soft: '#ecfeff', line: '#a5f3fc' };
+
+  const getSectionColor = (sec, idx) => TITLE_COLORS[sec.title] || PALETTE_LIST[idx % PALETTE_LIST.length];
+
+  let active = 'all';
+  let selectedId = null;
+  let currentQ = '';
+  let visibleMap = new Map();
+
+  // 右側固定詳情面板貼在導覽列下方，導覽列高度會隨螢幕寬度改變
   const header = document.querySelector('.site-header');
   const syncHeader = () => header && document.documentElement.style.setProperty('--header-h', header.offsetHeight + 'px');
   syncHeader();
@@ -37,10 +83,10 @@ document.addEventListener('DOMContentLoaded', () => {
 
   const slot = (ids, dict) => {
     if (!ids || !ids.length) return '<span class="mc-slot"></span>';
-    const list = ids.map(id => dict[id]).filter(Boolean);
-    const names = list.map(it => it.n).join('／');
+    const items = ids.map(id => dict[id]).filter(Boolean);
+    const names = items.map(it => it.n).join('／');
     // 可替代的材料疊在同一格，由計時器輪流顯示；沒有圖示的物品顯示名稱第一個字
-    const icons = list.map((it, i) => `<span class="mc-icon${i ? '' : ' on'}">${it.i.length ? it.i.map(src => `<img src="${esc(src)}" alt="" loading="eager">`).join('') : `<span class="mc-noicon">${esc(it.n.charAt(0))}</span>`}</span>`).join('');
+    const icons = items.map((it, i) => `<span class="mc-icon${i ? '' : ' on'}">${it.i.length ? it.i.map(src => `<img src="${esc(src)}" alt="" loading="eager">`).join('') : `<span class="mc-noicon">${esc(it.n.charAt(0))}</span>`}</span>`).join('');
     return `<span class="mc-slot" title="${esc(names)}">${icons}</span>`;
   };
 
@@ -53,14 +99,65 @@ document.addEventListener('DOMContentLoaded', () => {
   };
 
   const recipeCell = (name, text, q) => {
+    if (!text || !text.trim()) return '';
     const data = recipeData.recipes[name];
-    if (!data || data.text !== text) return cell(text, q);
+    if (!data || data.text !== text) return `<div class="rei-detail-text">${cell(text, q)}</div>`;
     return `<div class="mc-list">${data.list.map(r => recipe(r)).join('')}</div><div class="mc-text">${cell(text, q)}</div>`;
   };
 
   // ---- 其他模組的可合成物品：資料在 data/items-extra.js（自動產生，分批顯示避免手機卡頓） ----
   const extra = window.ITEMS_EXTRA || { items: {}, mods: [] };
-  const BATCH = 40;
+
+  // 建立名稱反查圖示表（保留完整多圖層陣列，避免像寶可飯糰只顯示內餡圖層）
+  const iconByName = new Map();
+  [recipeData.items, extra.items].forEach(dict => {
+    if (!dict) return;
+    Object.values(dict).forEach(obj => {
+      if (!obj || !obj.n || !obj.i || !obj.i.length) return;
+      if (!iconByName.has(obj.n)) iconByName.set(obj.n, obj.i);
+      const stripped = obj.n.replace(/（[^）]*）/g, '').trim();
+      if (stripped && !iconByName.has(stripped)) iconByName.set(stripped, obj.i);
+    });
+  });
+
+  // 繁簡／譯名差異別名對應
+  const ICON_ALIAS_ID = {
+    '遺跡硬幣大袋（81）': 'cobblemon:relic_coin_sack',
+    '木棍': 'minecraft:stick',
+    '粗銅': 'minecraft:raw_copper',
+    '粗鐵': 'minecraft:raw_iron',
+    '粗金': 'minecraft:raw_gold',
+    '圓石': 'minecraft:cobblestone',
+    '沙子': 'minecraft:sand',
+    '末影珍珠': 'minecraft:ender_pearl',
+    '單箱': 'minecraft:chest',
+    '陷阱箱': 'minecraft:trapped_chest',
+    '蜂蜜（蜂蜜瓶）': 'minecraft:honey_bottle',
+    '牛奶桶': 'minecraft:milk_bucket',
+    '空桶': 'minecraft:bucket',
+    '麵粉': 'bakingdelight:wheat_flour'
+  };
+
+  const extractedIcons = window.ITEM_ICONS || {};
+
+  const getMainIcons = (name) => {
+    const data = recipeData.recipes[name];
+    if (data && data.list && data.list.length) {
+      const out = recipeData.items[data.list[0].out];
+      if (out && out.i && out.i.length) return out.i;
+    }
+    if (extractedIcons[name]) return [extractedIcons[name]];
+    const aliasId = ICON_ALIAS_ID[name];
+    if (aliasId) {
+      const a = recipeData.items[aliasId] || (extra.items && extra.items[aliasId]);
+      if (a && a.i && a.i.length) return a.i;
+    }
+    const stripped = name.replace(/（[^）]*）/g, '').trim();
+    if (extractedIcons[stripped]) return [extractedIcons[stripped]];
+    return iconByName.get(name) || iconByName.get(stripped) || [];
+  };
+
+  const BATCH = 60;
   let group = 'all';
   let limits = {};
 
@@ -75,13 +172,82 @@ document.addEventListener('DOMContentLoaded', () => {
 
   const extraItems = [];
   extra.mods.forEach(m => m.groups.forEach(g => g.items.forEach(it => {
-    const list = it.r.map(r => ({ ...r, out: r.o, count: r.count || 1 }));
-    const texts = list.map(recipeText);
-    extraItems.push({ mod: m.key, modTitle: m.title, group: g.title, n: it.n, list, texts, more: it.more, search: texts.join(' ').toLowerCase() });
+    const listR = it.r.map(r => ({ ...r, out: r.o, count: r.count || 1 }));
+    const texts = listR.map(recipeText);
+    const outItem = listR[0] && extra.items[listR[0].out];
+    const icons = (outItem && outItem.i && outItem.i.length) ? outItem.i : [];
+    extraItems.push({
+      uid: 'x:' + extraItems.length,
+      mod: m.key,
+      modTitle: m.title,
+      group: g.title,
+      n: it.n,
+      icons,
+      list: listR,
+      texts,
+      more: it.more,
+      search: texts.join(' ').toLowerCase()
+    });
   })));
 
-  const extraRow = (it, q) => `<tr><td>${cell(it.n, q)}</td><td><div class="mc-list">${it.list.map(r => recipe(r, extra.items)).join('')}</div>` +
-    `<div class="mc-text">${it.texts.map(t => cell(t, q)).join('<br>')}${it.more ? `<br>另有 ${it.more} 種做法` : ''}</div></td></tr>`;
+  const renderTile = (item, q) => {
+    const selected = item.id === selectedId ? ' is-selected' : '';
+    const iconEl = item.icons && item.icons.length
+      ? `<span class="rei-icon">${item.icons.map(src => `<img src="${esc(src)}" alt="" loading="lazy">`).join('')}</span>`
+      : '<span class="rei-icon"><span class="rei-icon-dot">·</span></span>';
+    return `<button type="button" class="rei-tile${selected}" data-item-id="${esc(item.id)}" title="${esc(item.name)}">` +
+      `${iconEl}<span class="rei-tile-name">${cell(item.name, q)}</span></button>`;
+  };
+
+  const renderDetail = (item, q) => {
+    if (!item) return '<div class="rei-detail-empty">點選左側任一物品，即可查看完整出處與合成配方。</div>';
+    const iconEl = item.icons && item.icons.length
+      ? `<span class="rei-detail-icon">${item.icons.map(src => `<img src="${esc(src)}" alt="">`).join('')}</span>`
+      : '';
+    const fieldsHtml = item.fields.map(f =>
+      `<div class="rei-detail-block"><div class="rei-detail-label">${esc(f.label)}</div><div class="rei-detail-text">${cell(f.text, q)}</div></div>`
+    ).join('');
+    const recipeBlock = item.recipeHtml
+      ? `<div class="rei-detail-block"><div class="rei-detail-label">${esc(item.recipeLabel || '合成配方')}</div>${item.recipeHtml}</div>`
+      : '';
+    const notesBlock = item.notes && item.notes.length
+      ? `<div class="rei-detail-note">${item.notes.map(n => esc(n)).join('<br>')}</div>`
+      : '';
+    return `
+      <div class="rei-detail-head">
+        ${iconEl}
+        <div class="rei-detail-title-wrap">
+          <div class="rei-detail-cat">${esc(item.category)}</div>
+          <h3 class="rei-detail-title">${cell(item.name, q)}</h3>
+        </div>
+        <button type="button" class="rei-detail-close" data-close-detail aria-label="關閉">✕</button>
+      </div>
+      ${fieldsHtml}
+      ${recipeBlock}
+      ${notesBlock}
+    `;
+  };
+
+  const selectItem = (id, openMobile = false) => {
+    const item = visibleMap.get(id);
+    if (!item) return;
+    selectedId = id;
+    list.querySelectorAll('.rei-tile.is-selected').forEach(el => el.classList.remove('is-selected'));
+    const target = list.querySelector(`.rei-tile[data-item-id="${CSS.escape(id)}"]`);
+    if (target) target.classList.add('is-selected');
+
+    const c = item.color || EXTRA_COLOR;
+    detailWrap.style.setProperty('--detail-accent', c.accent);
+    detailWrap.style.setProperty('--detail-soft', c.soft);
+    detailWrap.style.setProperty('--detail-line', c.line);
+
+    detail.innerHTML = renderDetail(item, currentQ);
+    if (openMobile && window.innerWidth <= 900) {
+      detailWrap.classList.add('is-open');
+    }
+  };
+
+  const closeDetailModal = () => detailWrap.classList.remove('is-open');
 
   // key：這一區塊的「載入更多」計數
   const extraBlock = (key, matched, q) => {
@@ -91,21 +257,37 @@ document.addEventListener('DOMContentLoaded', () => {
     shown.forEach(it => {
       const title = `${it.modTitle}｜${it.group}`;
       let part = parts.find(p => p.title === title);
-      if (!part) parts.push(part = { title, rows: [] });
-      part.rows.push(it);
+      if (!part) parts.push(part = { title, items: [] });
+      const recipeHtml = `<div class="mc-list">${it.list.map(r => recipe(r, extra.items)).join('')}</div>` +
+        `<div class="mc-text">${it.texts.map(t => cell(t, q)).join('<br>')}${it.more ? `<br>另有 ${it.more} 種做法` : ''}</div>`;
+      const entry = {
+        id: it.uid,
+        name: it.n,
+        icons: it.icons,
+        category: title,
+        color: EXTRA_COLOR,
+        fields: [],
+        recipeLabel: '合成配方',
+        recipeHtml,
+        notes: ['此區依模組預設配方自動整理，取得方式與伺服器調整請以遊戲內 REI 顯示為準；沒有官方中文名稱的物品為本站翻譯，括號內是遊戲顯示的英文名。']
+      };
+      visibleMap.set(entry.id, entry);
+      part.items.push(entry);
     });
-    const body = parts.map(p => `<h3>${esc(p.title)}</h3><div class="items-table-wrap"><table class="items-table items-table-extra"><thead><tr><th>物品</th><th>合成配方</th></tr></thead><tbody>` +
-      p.rows.map(it => extraRow(it, q)).join('') + '</tbody></table></div>').join('');
+    const body = parts.map(p =>
+      `<h3>${esc(p.title)}</h3><div class="rei-grid">${p.items.map(it => renderTile(it, q)).join('')}</div>`
+    ).join('');
     const rest = matched.length - shown.length;
-    const more = rest > 0 ? `<button type="button" class="btn btn-secondary items-more" data-more="${key}">載入更多（還有 ${rest} 項）</button>` : '';
-    return `<section class="card items-section"><h2>其他可合成物品（${matched.length}）</h2>${body}${more}` +
-      '<p class="items-note">此區依模組預設配方自動整理，取得方式與伺服器調整請以遊戲內 REI 顯示為準；沒有官方中文名稱的物品為本站翻譯，括號內是遊戲顯示的英文名。</p></section>';
+    const more = rest > 0 ? `<button type="button" class="items-more" data-more="${key}">載入更多（還有 ${rest} 項）</button>` : '';
+    const style = `--sec-accent:${EXTRA_COLOR.accent};--sec-soft:${EXTRA_COLOR.soft};--sec-line:${EXTRA_COLOR.line};`;
+    return `<section class="rei-section" style="${style}"><div class="rei-section-head"><h2>其他可合成物品</h2><span class="rei-sec-count">${matched.length}</span></div>${body}${more}</section>`;
   };
 
   setInterval(() => {
     document.querySelectorAll('.mc-slot').forEach(s => {
       if (s.children.length < 2) return;
       const i = Array.from(s.children).findIndex(c => c.classList.contains('on'));
+      if (i < 0) return;
       s.children[i].classList.remove('on');
       s.children[(i + 1) % s.children.length].classList.add('on');
     });
@@ -113,6 +295,8 @@ document.addEventListener('DOMContentLoaded', () => {
 
   function render() {
     const q = search.value.trim().toLowerCase();
+    currentQ = q;
+    visibleMap = new Map();
     let html = '';
 
     // 搜尋時分兩輪：先列出「物品名稱」符合的，再列出只有出處或配方提到關鍵字的
@@ -121,29 +305,62 @@ document.addEventListener('DOMContentLoaded', () => {
     const rank = (r) => { const n = r[0].toLowerCase(); return n === q ? 0 : n.startsWith(q) ? 1 : 2; };
     const nameHit = (r, titleHit) => titleHit || has(r[0]);
 
-    const renderPass = (matches) => {
+    const renderPass = (matches, passKey) => {
       let out = '';
-      sections.forEach((sec, idx) => {
-        if (active !== 'all' && active !== String(idx)) return;
-        // 分類名稱符合時整類顯示，否則只留符合的列
+      sections.forEach((sec, sIdx) => {
+        if (active !== 'all' && active !== String(sIdx)) return;
         const titleHit = q && has(sec.title);
+        const color = getSectionColor(sec, sIdx);
         let body = '';
+        let secCount = 0;
 
-        sec.tables.forEach(table => {
-          // 後台新增但還沒填內容的空白列不顯示
-          const rows = table.rows.filter(r => r.some(c => c.trim()) && matches(r, titleHit));
-          if (!rows.length) return;
-          if (q) rows.sort((a, b) => rank(a) - rank(b));
+        sec.tables.forEach((table, tIdx) => {
+          const indexed = table.rows
+            .map((r, rIdx) => ({ r, rIdx }))
+            .filter(({ r }) => r.some(c => c.trim()) && matches(r, titleHit));
+          if (!indexed.length) return;
+          if (q) indexed.sort((a, b) => rank(a.r) - rank(b.r));
+          secCount += indexed.length;
+
+          const entries = indexed.map(({ r, rIdx }) => {
+            const name = r[0] || '';
+            const fields = [];
+            let recipeLabel = '合成配方';
+            let recipeHtml = '';
+            table.headers.forEach((h, cIdx) => {
+              if (cIdx === 0) return;
+              const val = (r[cIdx] || '').trim();
+              if (!val) return;
+              if (h === '合成配方' || h === '材料') {
+                recipeLabel = h;
+                recipeHtml = recipeCell(name, r[cIdx], q);
+              } else {
+                fields.push({ label: h, text: r[cIdx] });
+              }
+            });
+            const entry = {
+              id: `m:${sIdx}:${tIdx}:${rIdx}:${passKey}`,
+              name,
+              icons: getMainIcons(name),
+              category: table.subtitle ? `${sec.title} · ${table.subtitle}` : sec.title,
+              color,
+              fields,
+              recipeLabel,
+              recipeHtml,
+              notes: sec.notes || []
+            };
+            visibleMap.set(entry.id, entry);
+            return entry;
+          });
+
           if (table.subtitle) body += `<h3>${esc(table.subtitle)}</h3>`;
-          body += `<div class="items-table-wrap"><table class="items-table${table.headers.length > 2 ? ' items-table-wide' : ''}"><thead><tr>` +
-            table.headers.map(h => `<th>${esc(h)}</th>`).join('') + '</tr></thead><tbody>' +
-            rows.map(r => '<tr>' + r.map((c, i) => `<td>${table.headers[i] === '合成配方' || table.headers[i] === '材料' ? recipeCell(r[0], c, q) : cell(c, q)}</td>`).join('') + '</tr>').join('') +
-            '</tbody></table></div>';
+          body += `<div class="rei-grid">${entries.map(it => renderTile(it, q)).join('')}</div>`;
         });
 
         if (!body) return;
         const notes = q ? '' : (sec.notes || []).map(n => `<p class="items-note">${esc(n)}</p>`).join('');
-        out += `<section class="card items-section"><h2>${esc(sec.title)}</h2>${body}${notes}</section>`;
+        const style = `--sec-accent:${color.accent};--sec-soft:${color.soft};--sec-line:${color.line};`;
+        out += `<section class="rei-section" style="${style}"><div class="rei-section-head"><h2>${esc(sec.title)}</h2><span class="rei-sec-count">${secCount}</span></div>${body}${notes}</section>`;
       });
       return out;
     };
@@ -156,34 +373,49 @@ document.addEventListener('DOMContentLoaded', () => {
       if (mod) {
         html = extraBlock('browse', pool, q);
       } else {
-        html = renderPass(() => true);
+        html = renderPass(() => true, 'all');
         if (active === 'all' && extraItems.length) html += `<p class="items-divider">另有 ${extraItems.length.toLocaleString()} 項其他可合成物品，請點上方的模組分類瀏覽，或直接搜尋。</p>`;
       }
     } else {
       const inName = (it) => has(it.n);
       const rankName = (it) => rank([it.n]);
-      html = renderPass(nameHit) + extraBlock('name', pool.filter(inName).sort((a, b) => rankName(a) - rankName(b)), q);
-      const others = renderPass((r, titleHit) => !nameHit(r, titleHit) && r.some(has)) +
+      html = renderPass(nameHit, 'n') + extraBlock('name', pool.filter(inName).sort((a, b) => rankName(a) - rankName(b)), q);
+      const others = renderPass((r, titleHit) => !nameHit(r, titleHit) && r.some(has), 'm') +
         extraBlock('mention', pool.filter(it => !inName(it) && it.search.includes(q)), q);
       if (others) html += `<p class="items-divider">以下是出處或配方中提到「${esc(search.value.trim())}」的物品</p>${others}`;
     }
 
     list.innerHTML = html;
-    empty.style.display = html ? 'none' : 'block';
+    const hasResults = Boolean(html);
+    empty.style.display = hasResults ? 'none' : 'block';
+    detailWrap.style.display = hasResults ? '' : 'none';
+
+    if (hasResults) {
+      if (!selectedId || !visibleMap.has(selectedId)) {
+        selectedId = visibleMap.keys().next().value || null;
+      }
+      if (selectedId) {
+        selectItem(selectedId, false);
+      } else {
+        detail.innerHTML = renderDetail(null, q);
+      }
+    }
   }
 
-  const button = (attr, key, label, on) => `<button type="button" class="btn btn-sm ${on ? 'btn-primary active' : 'btn-secondary'}" ${attr}="${esc(key)}">${esc(label)}</button>`;
+  const tabButton = (attr, key, label, on, accent = '#15803d', showDot = false) =>
+    `<button type="button" class="items-tab${on ? ' active' : ''}" style="--tab-accent:${accent}" ${attr}="${esc(key)}">` +
+    `${showDot ? '<span class="items-tab-dot"></span>' : ''}${esc(label)}</button>`;
 
   function renderFilters() {
-    let html = [['all', '全部']].concat(sections.map((s, i) => [String(i), s.title]))
-      .map(([key, label]) => button('data-cat', key, label, key === active)).join('');
+    let html = tabButton('data-cat', 'all', '全部', active === 'all', '#15803d', false) +
+      sections.map((s, i) => tabButton('data-cat', String(i), s.title, active === String(i), getSectionColor(s, i).accent, true)).join('');
     if (extra.mods.length) {
       html += '<span class="items-filter-label">其他可合成物品（依模組）</span>' +
-        extra.mods.map(m => button('data-cat', 'x:' + m.key, `${m.title}（${m.groups.reduce((a, g) => a + g.items.length, 0)}）`, active === 'x:' + m.key)).join('');
+        extra.mods.map(m => tabButton('data-cat', 'x:' + m.key, `${m.title}（${m.groups.reduce((a, g) => a + g.items.length, 0)}）`, active === 'x:' + m.key, EXTRA_COLOR.accent, true)).join('');
       const mod = extra.mods.find(m => 'x:' + m.key === active);
       if (mod && mod.groups.length > 1) {
         html += '<span class="items-filter-label">細分類</span>' +
-          [{ title: 'all' }].concat(mod.groups).map(g => button('data-group', g.title, g.title === 'all' ? '全部' : g.title, g.title === group)).join('');
+          [{ title: 'all' }].concat(mod.groups).map(g => tabButton('data-group', g.title, g.title === 'all' ? '全部' : g.title, g.title === group, EXTRA_COLOR.accent, false)).join('');
       }
     }
     filters.innerHTML = html;
@@ -199,19 +431,34 @@ document.addEventListener('DOMContentLoaded', () => {
       group = btn.getAttribute('data-group');
     }
     limits = {};
+    closeDetailModal();
     renderFilters();
     render();
   });
 
   list.addEventListener('click', (e) => {
-    const btn = e.target.closest('button[data-more]');
-    if (!btn) return;
-    const key = btn.getAttribute('data-more');
-    limits[key] = (limits[key] || BATCH) + BATCH;
-    render();
+    const moreBtn = e.target.closest('button[data-more]');
+    if (moreBtn) {
+      const key = moreBtn.getAttribute('data-more');
+      limits[key] = (limits[key] || BATCH) + BATCH;
+      render();
+      return;
+    }
+    const tile = e.target.closest('button[data-item-id]');
+    if (tile) {
+      selectItem(tile.getAttribute('data-item-id'), true);
+    }
   });
 
-  search.addEventListener('input', () => { limits = {}; render(); });
+  detailWrap.addEventListener('click', (e) => {
+    if (e.target.closest('[data-close-detail]')) closeDetailModal();
+  });
+
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') closeDetailModal();
+  });
+
+  search.addEventListener('input', () => { limits = {}; closeDetailModal(); render(); });
 
   const q = new URLSearchParams(location.search).get('q');
   if (q) search.value = q;

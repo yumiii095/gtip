@@ -59,12 +59,12 @@
   ],
   "steps": [
     {
-      "badge": "出乍到來",
+      "badge": "初來乍到",
       "title": "選擇第一隻夥伴",
       "desc": "初次登入伺服器時，按 <span class=\"keycap\">M</span> 畫面會彈出御三家精靈選擇視窗。",
       "points": [
         "新玩家首次進入大廳時會自動獲得新手禮包。",
-        "禮包內容：精靈球、學習裝置、基礎藥品、新手工具、食物。",
+        "<strong>禮包內容：</strong>精靈球、學習裝置、基礎藥品、新手工具、食物。",
         "<mark style=\"background-color: #fef08a; padding: 2px 5px; border-radius: 4px;\">每位玩家全伺服器僅發放一次。</mark>"
       ]
     },
@@ -87,7 +87,8 @@
         "輸入指令 <code>/spawn</code> 可以隨時傳送回伺服器主城。",
         "主城寶可夢中心設有治療機與寶可夢電腦，<span class=\"mouse-indicator mouse-right\" contenteditable=\"false\" style=\"margin: 0 4px; vertical-align: middle; user-select: all;\" title=\"滑鼠右鍵點擊\">\n        <svg viewBox=\"0 0 24 34\" width=\"16\" height=\"22\" style=\"display:inline-block; vertical-align:middle;\">\n          <rect x=\"1\" y=\"1\" width=\"22\" height=\"32\" rx=\"11\" fill=\"#f8fafc\" stroke=\"#94a3b8\" stroke-width=\"2\"></rect>\n          <line x1=\"12\" y1=\"1\" x2=\"12\" y2=\"15\" stroke=\"#94a3b8\" stroke-width=\"1.5\"></line>\n          <path class=\"btn-left\" d=\"M1 12 C1 6 6 1 12 1 L12 15 L1 15 Z\" fill=\"transparent\"></path>\n          <path class=\"btn-right\" d=\"M12 1 C18 1 23 6 23 12 L23 15 L12 15 Z\" fill=\"#0284c7\"></path>\n          <rect x=\"10.5\" y=\"6\" width=\"3\" height=\"5\" rx=\"1.5\" fill=\"#64748b\"></rect>\n        </svg>\n        <span class=\"mouse-label\" style=\"font-size: 0.78rem;\">右鍵</span>\n      </span> <span style=\"font-family: inherit; font-size: 0.95rem;\">即可復活全隊。</span>",
         "收集足夠材料也可在自己的領地合成治療機。",
-        "<img src=\"images/beginner/beginner_1794726494440.png\" alt=\"圖片\" style=\"max-width: 100%; border-radius: 8px; margin: 6px 0; width: 50%\">"
+        "<img src=\"images/beginner/beginner_1797526669856.png\" alt=\"圖片\" style=\"margin: 6px 0px; width: 50%;\" class=\"\">",
+        "<div class=\"tip-box\" style=\"background: #fef9c3; border: 1px solid #fde047; border-left: 4px solid #eab308; border-radius: 8px; padding: 0.6rem 0.9rem; margin: 0.5rem 0; color: #854d0e; font-size: 0.92rem; font-weight: 400; line-height: 1.7;\">💡 <span>隨身治療與戰後自動治療屬於 VIP 專屬功能</span></div>"
       ]
     },
     {
@@ -116,12 +117,21 @@
         "<span style=\"font-family: inherit; font-size: 0.95rem; animation: 0.2s ease-out 307ms 1 normal both running fade-in;\"><strong><mark style=\"background-color: rgb(187, 247, 208); padding: 2px 5px; border-radius: 4px; font-weight: 600;\">正電拍拍 ＋ 負電拍拍</mark></strong></span><span style=\"font-family: inherit; font-size: 0.95rem; animation: 0.2s ease-out 316ms 1 normal both running fade-in;\">：</span><span style=\"font-family: inherit; font-size: 0.95rem; animation: 0.2s ease-out 332ms 1 normal both running fade-in;\">同時</span><span style=\"font-family: inherit; font-size: 0.95rem; animation: 0.2s ease-out 340ms 1 normal both running fade-in;\">背上</span><span style=\"font-family: inherit; font-size: 0.95rem; animation: 0.2s ease-out 348ms 1 normal both running fade-in;\">這</span><span style=\"font-family: inherit; font-size: 0.95rem; animation: 0.2s ease-out 33ms 1 normal both running fade-in;\">兩隻</span><span style=\"font-family: inherit; font-size: 0.95rem; animation: 0.2s ease-out 64ms 1 normal both running fade-in;\">，可以獲得</span><span style=\"font-family: inherit; font-size: 0.95rem; animation: 0.2s ease-out 222ms 1 normal both running fade-in;\">「</span><span style=\"font-family: inherit; font-size: 0.95rem; animation: 0.2s ease-out 253ms 1 normal both running fade-in;\"></span><mark style=\"background-color: rgb(254, 240, 138); padding: 2px 5px; border-radius: 4px; font-weight: 600;\"><span style=\"font-family: inherit; font-size: 0.95rem; animation: 0.2s ease-out 253ms 1 normal both running fade-in;\">挖掘</span><span style=\"font-family: inherit; font-size: 0.95rem; animation: 0.2s ease-out 285ms 1 normal both running fade-in;\">加速</span></mark><span style=\"font-family: inherit; font-size: 0.95rem; animation: 0.2s ease-out 285ms 1 normal both running fade-in;\"></span><span style=\"font-family: inherit; font-size: 0.95rem; animation: 0.2s ease-out 316ms 1 normal both running fade-in;\">」，挖礦時更輕鬆。</span>",
         "<span style=\"font-family: inherit; font-size: 0.95rem; animation: 0.2s ease-out 316ms 1 normal both running fade-in;\"><span style=\"font-size: 13px; line-height: 1.4;\">更多夥伴效果請查看<a href=\"https://support.cobblemonoasis.com/wiki/shoulder-effects/\" target=\"_blank\" rel=\"noopener noreferrer\" style=\"color: #2563eb; text-decoration: underline; font-weight: 600;\">Oasis Wiki</a></span></span>"
       ]
+    },
+    {
+      "badge": "整裝待發",
+      "title": "保障生命安全",
+      "desc": "領取免費的乙太護甲，省去前期過渡",
+      "points": [
+        "按<span class=\"keycap\" contenteditable=\"false\" style=\"margin: 0px 3px; vertical-align: middle; user-select: all;\">C</span>&nbsp;到首都的究極空間入口，跟比克領取十個果凍，吃下後就可以進入究極空間，隨機探索 6 個地形後就能回去領取全套一階以太護甲(本質是獄髓裝)。",
+        "<div class=\"tip-box\" style=\"background: #fef9c3; border: 1px solid #fde047; border-left: 4px solid #eab308; border-radius: 8px; padding: 0.6rem 0.9rem; margin: 0.5rem 0; color: #854d0e; font-size: 0.92rem; font-weight: 400; line-height: 1.7;\">💡 <span>進入究極世界後輸入 /rtp 就能快速探索完6個地形</span></div>"
+      ]
     }
   ],
   "safety": [
     {
       "title": "🚩 使用城鎮功能",
-      "desc": "一般玩家要取得新土地，請走城鎮圈地。初始36個區塊可以使用，自行選擇保護區塊即可圈起保護區，防止破壞與箱子被開。<div><img src=\"images/beginner/beginner_1794731400626.png\" alt=\"圖片\" style=\"margin: 6px 0px; width: 75%;\" class=\"img-size-selected\"></div>"
+      "desc": "一般玩家要取得新土地，請使用城鎮圈地。初始36個區塊可以使用，自行選擇保護區塊即可圈起保護區，防止破壞與箱子被開。<mark style=\"background-color: rgb(254, 240, 138); padding: 2px 5px; border-radius: 4px; font-weight: 600;\">(僅「地區」可以設置)</mark><div><img src=\"images/beginner/beginner_1794731400626.png\" alt=\"圖片\" style=\"margin: 6px 0px; width: 75%;\" class=\"img-size-selected\"></div>"
     },
     {
       "title": "🏠 設立家園傳送點",
@@ -146,8 +156,8 @@
       "a": "<h3><strong>方法1️⃣</strong></h3><h3><span style=\"font-weight: normal;\"><span style=\"font-family: inherit; font-size: 0.95rem;\">點擊上方導航進入</span><span style=\"font-family: inherit; font-size: 0.95rem;\"><mark style=\"background-color: rgb(187, 247, 208); padding: 2px 5px; border-radius: 4px;\">圖鑑</mark></span><span style=\"font-family: inherit; font-size: 0.95rem;\">，支援直接搜尋寶可夢名稱或掉落物名稱，或至<a href=\"https://support.cobblemonoasis.com/wiki/pokemon-spawns/\" target=\"_blank\" rel=\"noopener noreferrer\" style=\"color: #2563eb; text-decoration: underline; font-weight: 600;\">Oasis Wiki寶可夢刷新查詢</a></span></span><span style=\"font-family: inherit; font-size: 0.95rem; font-weight: normal;\">搜尋。</span></h3><div><div><h3>方法2️⃣</h3><h3><span style=\"font-size: 16px; font-weight: normal; font-family: inherit;\">使用寶可雷達，在各種地形上 <span class=\"mouse-indicator mouse-right\" contenteditable=\"false\" style=\"margin: 0 4px; vertical-align: middle; user-select: all;\" title=\"滑鼠右鍵點擊\">\n        <svg viewBox=\"0 0 24 34\" width=\"16\" height=\"22\" style=\"display:inline-block; vertical-align:middle;\">\n          <rect x=\"1\" y=\"1\" width=\"22\" height=\"32\" rx=\"11\" fill=\"#f8fafc\" stroke=\"#94a3b8\" stroke-width=\"2\"></rect>\n          <line x1=\"12\" y1=\"1\" x2=\"12\" y2=\"15\" stroke=\"#94a3b8\" stroke-width=\"1.5\"></line>\n          <path class=\"btn-left\" d=\"M1 12 C1 6 6 1 12 1 L12 15 L1 15 Z\" fill=\"transparent\"></path>\n          <path class=\"btn-right\" d=\"M12 1 C18 1 23 6 23 12 L23 15 L12 15 Z\" fill=\"#0284c7\"></path>\n          <rect x=\"10.5\" y=\"6\" width=\"3\" height=\"5\" rx=\"1.5\" fill=\"#64748b\"></rect>\n        </svg>\n        <span class=\"mouse-label\" style=\"font-size: 0.78rem;\">右鍵</span>\n      </span> </span><span style=\"font-family: inherit; font-size: 0.95rem; font-weight: normal;\">使用可以看到當前位置可能生成的寶可夢。</span></h3><div><div><img src=\"images/beginner/beginner_1794732638610.png\" alt=\"圖片\" style=\"font-family: inherit; font-size: 0.95rem; margin: 6px 0px;\" class=\"\"></div></div></div></div>"
     },
     {
-      "q": "遇到不懂的規則或指令要去哪裡發問？",
-      "a": "可以在遊戲中於公開聊天室詢問管理員與熱心玩家，或是查閱 <b>指令查詢</b> 與 <b>攻略專區</b> 獲取詳細步驟。"
+      "q": "遇到不懂的規則或其他問題要去哪裡發問？",
+      "a": "可以在遊戲中於公開聊天室詢問Ditto或熱心玩家，或是查閱 <b>wiki</b>&nbsp;獲取詳細資訊。<div><div class=\"tip-box\" style=\"background: #fef9c3; border: 1px solid #fde047; border-left: 4px solid #eab308; border-radius: 8px; padding: 0.6rem 0.9rem; margin: 0.5rem 0; color: #854d0e; font-size: 0.92rem; font-weight: 400; line-height: 1.7;\">💡 <span>在Discord 頻道或遊戲聊天欄輸入：Ditto 並加上問題，AI會立刻回覆。</span></div></div>"
     },
     {
       "q": "要怎麼把寶可夢給別人？",

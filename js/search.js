@@ -29,6 +29,7 @@
     { type: 'cmd',     label: '指令',     icon: '⌨️', limit: 6 },
     { type: 'guide',    label: '攻略',     icon: '🧭', limit: 4 },
     { type: 'beginner', label: '新手專區', icon: '🔰', limit: 5 },
+    { type: 'donate',   label: '贊助支持', icon: '💖', limit: 4 },
     { type: 'poke',     label: '寶可夢圖鑑', icon: '📖', limit: 6 }
   ];
 
@@ -67,8 +68,8 @@
   let engines = null;       // { type: { fuse, docs } }
   let loadPromise = null;
 
-  function buildEngines(cmds, guides, beginner, poke) {
-    const docs = { page: [], cmd: [], guide: [], beginner: [], poke: [] };
+  function buildEngines(cmds, guides, beginner, poke, donate) {
+    const docs = { page: [], cmd: [], guide: [], beginner: [], donate: [], poke: [] };
 
     PAGES.forEach(([name, title, sub, kw]) => {
       docs.page.push({ type: 'page', title, sub, tag: '', title_s: title, text: kw + ' ' + sub, url: pageUrl(name) });
@@ -85,7 +86,7 @@
       });
     });
 
-    (guides || []).forEach(g => {
+    (guides || []).filter(g => !g.hidden).forEach(g => {
       const content = plain(g.content);
       docs.guide.push({
         type: 'guide', title: g.title || '未命名攻略', sub: g.summary || clip(content, 60), tag: g.category || '攻略',
@@ -109,6 +110,21 @@
       (beginner.faq || []).forEach(f => addB('新手常見問答', f.q, f.a));
     }
 
+    if (donate && Array.isArray(donate.packages)) {
+      donate.packages.forEach(pkg => {
+        const perksText = (pkg.perks || []).join(' ');
+        docs.donate.push({
+          type: 'donate',
+          title: pkg.name || 'VIP 方案',
+          sub: [pkg.price, pkg.description].filter(Boolean).join(' · '),
+          tag: pkg.badge || '贊助方案',
+          title_s: pkg.name || '',
+          text: [pkg.price, pkg.badge, pkg.description, perksText, 'VIP 會員 贊助 點券 補差價 升級'].filter(Boolean).join(' '),
+          url: pageUrl('donate')
+        });
+      });
+    }
+
     (poke || []).forEach(p => {
       const no = String(p.no || p.id || '');
       docs.poke.push({
@@ -128,6 +144,7 @@
       cmd: mk('cmd', [{ name: 'title_s', weight: 3 }, { name: 'text', weight: 1.5 }], 0.4),
       guide: mk('guide', [{ name: 'title_s', weight: 3 }, { name: 'text', weight: 1 }], 0.3),
       beginner: mk('beginner', [{ name: 'title_s', weight: 3 }, { name: 'text', weight: 1 }], 0.3),
+      donate: mk('donate', [{ name: 'title_s', weight: 3 }, { name: 'text', weight: 1 }], 0.3),
       poke: mk('poke', [{ name: 'title_s', weight: 3 }, { name: 'text', weight: 2 }], 0.4)
     };
   }
@@ -139,8 +156,9 @@
         Core.loadJSON('commands', 'data/commands.json'),
         Core.loadJSON('guides', 'data/guides.json'),
         Core.loadJSON('beginner', 'data/beginner.json'),
-        Core.loadJSON('poke', 'data/poke.json')
-      ]).then(([c, g, b, p]) => { engines = buildEngines(c, g, b, p); return engines; })
+        Core.loadJSON('poke', 'data/poke.json'),
+        Core.loadJSON('donate', 'data/donate.json')
+      ]).then(([c, g, b, p, d]) => { engines = buildEngines(c, g, b, p, d); return engines; })
         .catch(err => { console.error('search index error', err); loadPromise = null; throw err; });
     }
     return loadPromise;

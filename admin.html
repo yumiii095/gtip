@@ -472,13 +472,30 @@
           </div>
           <div class="form-group" style="flex: 1;">
             <label class="form-label">作者名稱</label>
-            <input type="text" id="modal-input-author" class="form-control" placeholder="可留空（留空就不顯示作者）">
+            <input type="text" id="modal-input-author" class="form-control" placeholder="可留空（留空顯示「未知」）">
+          </div>
+          <div class="form-group" style="flex: 1;">
+            <label class="form-label" style="display: flex; justify-content: space-between; align-items: center;">
+              <span>更新時間（留空顯示「未知」）</span>
+              <span style="display: inline-flex; gap: 6px; font-weight: 400;">
+                <a href="#" onclick="event.preventDefault(); document.getElementById('modal-input-date').value = new Date().toISOString().slice(0, 10);" style="font-size: 0.78rem; color: var(--primary-text); text-decoration: none;">今天</a>
+                <a href="#" onclick="event.preventDefault(); document.getElementById('modal-input-date').value = '';" style="font-size: 0.78rem; color: var(--text-muted); text-decoration: none;">留空</a>
+              </span>
+            </label>
+            <input type="date" id="modal-input-date" class="form-control">
           </div>
         </div>
 
         <div class="form-group">
           <label class="form-label">簡介摘要（卡片展示用）</label>
           <textarea id="modal-input-summary" class="form-control" style="min-height: 100px;" placeholder="請輸入 1~2 句重點摘要，供前台攻略卡片列表瀏覽時展示..."></textarea>
+        </div>
+
+        <div class="form-group" style="margin-bottom: 0;">
+          <label style="display: inline-flex; align-items: center; gap: 0.5rem; cursor: pointer; font-size: 0.9rem; color: var(--text-main);">
+            <input type="checkbox" id="modal-input-hidden">
+            <span>🙈 隱藏此攻略（前台攻略專區與首頁搜尋皆不顯示）</span>
+          </label>
         </div>
       </div>
 

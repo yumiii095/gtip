@@ -1296,20 +1296,26 @@ const Admin = {
       item.style.alignItems = 'center';
       item.style.gap = '1rem';
       item.style.flexWrap = 'wrap';
+      if (g.hidden) {
+        item.style.opacity = '0.68';
+        item.style.borderStyle = 'dashed';
+      }
       item.innerHTML = `
         <div style="flex: 1; min-width: 260px;">
-          <div style="display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.35rem;">
+          <div style="display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.35rem; flex-wrap: wrap;">
             <span style="font-size: 0.75rem; background: var(--primary-light); color: var(--primary-text); padding: 2px 8px; border-radius: var(--radius-sm); font-weight: 700;">${escapeAttr(g.category || '新手教學')}</span>
+            ${g.hidden ? '<span style="font-size: 0.72rem; background: #fee2e2; color: #b91c1c; padding: 2px 7px; border-radius: var(--radius-sm); font-weight: 700;">🙈 已隱藏</span>' : ''}
             <strong style="font-size: 1.1rem; color: var(--text-main);">${escapeAttr(g.title || '未命名攻略')}</strong>
           </div>
           <div style="font-size: 0.88rem; color: var(--text-muted); line-height: 1.45; margin-bottom: 0.35rem;">
             ${escapeAttr(g.summary || '（暫無簡介摘要）')}
           </div>
           <div style="font-size: 0.8rem; color: var(--text-light);">
-            ${g.author ? `作者: ${escapeAttr(g.author)} ｜ ` : ''}最後更新: ${escapeAttr(g.updatedAt || '剛剛')}
+            作者: ${escapeAttr((g.author || '').trim() || '未知')} ｜ 最後更新: ${escapeAttr((g.updatedAt || '').trim() || '未知')}
           </div>
         </div>
         <div style="display: flex; gap: 0.5rem; align-items: center;">
+          <button type="button" class="btn btn-secondary btn-sm" onclick="Admin.toggleGuideHidden(${idx})" title="${g.hidden ? '恢復在前台顯示' : '暫時從前台隱藏'}">${g.hidden ? '👁️ 顯示' : '🙈 隱藏'}</button>
           <button type="button" class="btn btn-secondary btn-sm" onclick="Admin.openGuideModal(${idx})">✏️ 編輯文章</button>
           <button type="button" class="btn btn-danger btn-sm" onclick="Admin.deleteGuide(${idx})">🗑️ 刪除</button>
         </div>
@@ -1326,7 +1332,9 @@ const Admin = {
     const inputTitle = document.getElementById('modal-input-title');
     const inputCat = document.getElementById('modal-input-category');
     const inputAuthor = document.getElementById('modal-input-author');
+    const inputDate = document.getElementById('modal-input-date');
     const inputSummary = document.getElementById('modal-input-summary');
+    const inputHidden = document.getElementById('modal-input-hidden');
     const editor = document.getElementById('modal-guide-visual-editor');
 
     if (idx !== null && this.data.guides[idx]) {
@@ -1335,14 +1343,18 @@ const Admin = {
       if (inputTitle) inputTitle.value = g.title || '';
       if (inputCat) inputCat.value = g.category || '新手教學';
       if (inputAuthor) inputAuthor.value = g.author || '';
+      if (inputDate) inputDate.value = g.updatedAt || '';
       if (inputSummary) inputSummary.value = g.summary || '';
+      if (inputHidden) inputHidden.checked = Boolean(g.hidden);
       if (editor) editor.innerHTML = this.convertMarkdownToHTML(g.content || '');
     } else {
       if (modalTitle) modalTitle.textContent = '📖 新增攻略文章';
       if (inputTitle) inputTitle.value = '';
       if (inputCat) inputCat.value = '新手教學';
       if (inputAuthor) inputAuthor.value = '';
+      if (inputDate) inputDate.value = new Date().toISOString().slice(0, 10);
       if (inputSummary) inputSummary.value = '';
+      if (inputHidden) inputHidden.checked = false;
       if (editor) editor.innerHTML = '';
     }
 
@@ -1393,12 +1405,13 @@ const Admin = {
       // Update Top Review Summary Box
       const titleVal = document.getElementById('modal-input-title').value.trim() || '未命名攻略';
       const catVal = document.getElementById('modal-input-category').value.trim() || '新手教學';
-      const authorVal = document.getElementById('modal-input-author').value.trim();
+      const authorVal = document.getElementById('modal-input-author').value.trim() || '未知';
+      const dateVal = (document.getElementById('modal-input-date')?.value || '').trim() || '未知';
       const summaryVal = document.getElementById('modal-input-summary').value.trim() || '（無簡介摘要）';
 
       document.getElementById('review-guide-title').textContent = titleVal;
       document.getElementById('review-guide-category').textContent = catVal;
-      document.getElementById('review-guide-author').textContent = authorVal ? `作者: ${authorVal}` : '';
+      document.getElementById('review-guide-author').textContent = `作者: ${authorVal} · 更新於: ${dateVal}`;
       document.getElementById('review-guide-summary').textContent = summaryVal;
 
       this.switchGuideTab('write');
@@ -1437,9 +1450,9 @@ const Admin = {
 
     const titleVal = document.getElementById('modal-input-title').value.trim() || '未命名攻略文章';
     const catVal = document.getElementById('modal-input-category').value.trim() || '新手教學';
-    const authorVal = document.getElementById('modal-input-author').value.trim();
+    const authorVal = document.getElementById('modal-input-author').value.trim() || '未知';
     const summaryVal = document.getElementById('modal-input-summary').value.trim() || '（此文章尚無簡介摘要說明）';
-    const today = new Date().toISOString().slice(0, 10);
+    const dateVal = (document.getElementById('modal-input-date')?.value || '').trim() || '未知';
     const contentHTML = editor ? editor.innerHTML : '';
 
     const isReader = this.previewSubTab === 'reader';
@@ -1486,9 +1499,9 @@ const Admin = {
               <div class="mock-guide-meta">
                 <span>${escapeAttr(catVal)}</span>
                 <span>•</span>
-                ${authorVal ? `<span>作者: ${escapeAttr(authorVal)}</span>
-                <span>•</span>` : ''}
-                <span>更新於: ${today}</span>
+                <span>作者: ${escapeAttr(authorVal)}</span>
+                <span>•</span>
+                <span>更新於: ${escapeAttr(dateVal)}</span>
               </div>
               <div class="mock-guide-body">
                 ${contentHTML || '<p style="color: var(--text-muted); font-style: italic;">（目前無內文，請回到編輯分頁輸入文字）</p>'}
@@ -1509,8 +1522,8 @@ const Admin = {
                   ${escapeAttr(summaryVal)}
                 </p>
                 <div style="font-size: 0.8rem; color: var(--text-light); display: flex; justify-content: space-between; border-top: 1px solid var(--border-color); padding-top: 0.75rem;">
-                  ${authorVal ? `<span>作者: ${escapeAttr(authorVal)}</span>` : ''}
-                  <span style="margin-left: auto;">${today}</span>
+                  <span>作者：${escapeAttr(authorVal)}</span>
+                  <span style="margin-left: auto;">${escapeAttr(dateVal)}</span>
                 </div>
               </div>
             </div>
@@ -1544,19 +1557,21 @@ const Admin = {
 
     const category = document.getElementById('modal-input-category').value.trim() || '新手教學';
     const author = document.getElementById('modal-input-author').value.trim();
+    const updatedAt = (document.getElementById('modal-input-date')?.value || '').trim();
     const summary = document.getElementById('modal-input-summary').value.trim();
+    const hidden = Boolean(document.getElementById('modal-input-hidden')?.checked);
     const editor = document.getElementById('modal-guide-visual-editor');
     const content = editor ? editor.innerHTML : '';
-    const today = new Date().toISOString().slice(0, 10);
 
     const guideObj = {
       title,
       category,
       author,
-      updatedAt: today,
+      updatedAt,
       summary,
       content,
-      coverImage: ''
+      coverImage: '',
+      hidden
     };
 
     if (this.currentGuideIdx !== null && this.data.guides[this.currentGuideIdx]) {
@@ -1573,6 +1588,19 @@ const Admin = {
     this.closeGuideModal();
 
     // Auto-sync to disk if folder is connected
+    if (FS.dirHandle) {
+      await FS.writeFile(['data', 'guides.json'], JSON.stringify(this.data.guides, null, 2));
+      await FS.syncAll(this.data);
+    }
+  },
+
+  async toggleGuideHidden(idx) {
+    const g = this.data.guides && this.data.guides[idx];
+    if (!g) return;
+    g.hidden = !g.hidden;
+    Core.saveDraft('guides', this.data.guides);
+    this.renderGuidesList();
+    Core.showToast(g.hidden ? `🙈 已隱藏攻略「${g.title || '未命名攻略'}」` : `👁️ 已恢復顯示攻略「${g.title || '未命名攻略'}」`);
     if (FS.dirHandle) {
       await FS.writeFile(['data', 'guides.json'], JSON.stringify(this.data.guides, null, 2));
       await FS.syncAll(this.data);
@@ -3127,10 +3155,6 @@ const Admin = {
           <div class="form-group">
             <label class="form-label">價格</label>
             <input type="text" class="form-control" value="${escapeAttr(pkg.price || '')}" oninput="Admin.updatePackage(${idx}, 'price', this.value)" placeholder="例如: NT$ 150 / 月">
-          </div>
-          <div class="form-group">
-            <label class="form-label">特別徽章</label>
-            <input type="text" class="form-control" value="${escapeAttr(pkg.badge || '')}" oninput="Admin.updatePackage(${idx}, 'badge', this.value)" placeholder="例如: 熱門 / 推薦">
           </div>
         </div>
         <div class="form-group">

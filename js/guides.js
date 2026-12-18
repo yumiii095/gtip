@@ -8,7 +8,8 @@ document.addEventListener('DOMContentLoaded', async () => {
   const emptyState = document.getElementById('guides-empty');
   const backBtn = document.getElementById('guide-back-btn');
 
-  const guides = await Core.loadJSON('guides', 'data/guides.json') || [];
+  const allGuides = await Core.loadJSON('guides', 'data/guides.json') || [];
+  const guides = allGuides.filter(g => !g.hidden);
 
   function renderList() {
     listContainer.innerHTML = '';
@@ -46,8 +47,8 @@ document.addEventListener('DOMContentLoaded', async () => {
           ${escapeHTML(guide.summary || '')}
         </p>
         <div style="font-size: 0.8rem; color: var(--text-light); display: flex; justify-content: space-between; align-items: center; border-top: 1px solid var(--border-color); padding-top: 0.75rem; margin-top: auto;">
-          ${guide.author ? `<span>作者：${escapeHTML(guide.author)}</span>` : ''}
-          <span style="margin-left: auto;">${escapeHTML(guide.updatedAt || '')}</span>
+          <span>作者：${escapeHTML((guide.author || '').trim() || '未知')}</span>
+          <span style="margin-left: auto;">${escapeHTML((guide.updatedAt || '').trim() || '未知')}</span>
         </div>
       `;
 
@@ -64,7 +65,9 @@ document.addEventListener('DOMContentLoaded', async () => {
     readerContainer.style.display = 'block';
 
     document.getElementById('reader-title').textContent = guide.title || '';
-    document.getElementById('reader-meta').textContent = [guide.category || '攻略', guide.author ? `作者: ${guide.author}` : '', `更新於: ${guide.updatedAt || '近期'}`].filter(Boolean).join(' · ');
+    const authorText = (guide.author || '').trim() || '未知';
+    const timeText = (guide.updatedAt || '').trim() || '未知';
+    document.getElementById('reader-meta').textContent = [guide.category || '攻略', `作者: ${authorText}`, `更新於: ${timeText}`].filter(Boolean).join(' · ');
     
     // Render content (paragraphs, formatted breaks, image tags)
     const contentEl = document.getElementById('reader-content');
