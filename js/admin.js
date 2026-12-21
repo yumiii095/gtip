@@ -1314,7 +1314,9 @@ const Admin = {
             作者: ${escapeAttr((g.author || '').trim() || '未知')} ｜ 最後更新: ${escapeAttr((g.updatedAt || '').trim() || '未知')}
           </div>
         </div>
-        <div style="display: flex; gap: 0.5rem; align-items: center;">
+        <div style="display: flex; gap: 0.45rem; align-items: center; flex-wrap: wrap;">
+          <button type="button" class="btn btn-secondary btn-sm" title="向上移動" onclick="Admin.moveGuide(${idx}, -1)" ${idx === 0 ? 'disabled' : ''}>↑</button>
+          <button type="button" class="btn btn-secondary btn-sm" title="向下移動" onclick="Admin.moveGuide(${idx}, 1)" ${idx === this.data.guides.length - 1 ? 'disabled' : ''}>↓</button>
           <button type="button" class="btn btn-secondary btn-sm" onclick="Admin.toggleGuideHidden(${idx})" title="${g.hidden ? '恢復在前台顯示' : '暫時從前台隱藏'}">${g.hidden ? '👁️ 顯示' : '🙈 隱藏'}</button>
           <button type="button" class="btn btn-secondary btn-sm" onclick="Admin.openGuideModal(${idx})">✏️ 編輯文章</button>
           <button type="button" class="btn btn-danger btn-sm" onclick="Admin.deleteGuide(${idx})">🗑️ 刪除</button>
@@ -1590,6 +1592,20 @@ const Admin = {
     // Auto-sync to disk if folder is connected
     if (FS.dirHandle) {
       await FS.writeFile(['data', 'guides.json'], JSON.stringify(this.data.guides, null, 2));
+      await FS.syncAll(this.data);
+    }
+  },
+
+  async moveGuide(idx, dir) {
+    const list = this.data.guides;
+    if (!list) return;
+    const target = idx + dir;
+    if (target < 0 || target >= list.length) return;
+    [list[idx], list[target]] = [list[target], list[idx]];
+    Core.saveDraft('guides', list);
+    this.renderGuidesList();
+    if (FS.dirHandle) {
+      await FS.writeFile(['data', 'guides.json'], JSON.stringify(list, null, 2));
       await FS.syncAll(this.data);
     }
   },
