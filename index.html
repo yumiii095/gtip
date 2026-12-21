@@ -97,40 +97,6 @@
       border-color: rgba(255, 255, 255, 0.95);
       box-shadow: 0 14px 40px rgba(0, 0, 0, 0.12);
     }
-
-    /* Inner Announcement Items (Frosted Glass) */
-    .announcement-item {
-      background: rgba(255, 255, 255, 0.75);
-      backdrop-filter: blur(14px) saturate(180%);
-      -webkit-backdrop-filter: blur(14px) saturate(180%);
-      border: 1px solid rgba(255, 255, 255, 0.8);
-      border-radius: var(--radius-md);
-      padding: 1.25rem 1.5rem;
-      transition: all 0.2s ease;
-      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.05);
-    }
-    .announcement-item:hover {
-      background: rgba(255, 255, 255, 0.92);
-      border-color: #cbd5e1;
-      transform: translateY(-2px);
-      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.08);
-    }
-    .announcement-item.pinned {
-      border-left: 4px solid var(--accent-red);
-      background: rgba(255, 254, 250, 0.9);
-    }
-    .announcement-tag {
-      font-size: 0.75rem;
-      font-weight: 800;
-      padding: 2px 8px;
-      border-radius: var(--radius-sm);
-      display: inline-block;
-    }
-    .tag-活動 { background: #fee2e2; color: #991b1b; }
-    .tag-更新 { background: #dcfce7; color: #166534; }
-    .tag-維護 { background: #fef3c7; color: #92400e; }
-    .tag-重要 { background: #e0e7ff; color: #3730a3; }
-    .tag-一般 { background: #f1f5f9; color: #475569; }
   </style>
 </head>
 <body>
@@ -210,25 +176,6 @@
       </a>
     </div>
 
-    <!-- Server Announcement Section (Flush left with navigation grid) -->
-    <section class="announcements-section" style="margin-bottom: 3.5rem;">
-      <div style="margin-bottom: 1.25rem; display: flex; justify-content: space-between; align-items: center;">
-        <h2 style="font-size: 1.45rem; font-weight: 800; color: #0f172a; display: flex; align-items: center; gap: 0.5rem; margin: 0; text-shadow: 0 1px 8px rgba(255,255,255,0.95);">
-          <span>📢</span>
-          <span>最新公告</span>
-        </h2>
-        <span style="font-size: 0.88rem; color: #1e293b; font-weight: 700; text-shadow: 0 1px 6px rgba(255,255,255,0.95);" id="announcement-count-info"></span>
-      </div>
-
-      <!-- Announcement List Container -->
-      <div id="announcement-list" style="display: flex; flex-direction: column; gap: 0.85rem;"></div>
-
-      <!-- Empty State -->
-      <div id="announcement-empty" class="card" style="display: none; text-align: center; padding: 2.75rem 1.5rem; color: var(--text-muted); background: rgba(255, 255, 255, 0.75); backdrop-filter: blur(14px);">
-        <div style="font-size: 2.2rem; margin-bottom: 0.5rem;">📌</div>
-        <div style="font-weight: 700; font-size: 1.05rem; color: var(--text-main);">目前尚無最新公告</div>      </div>
-    </section>
-
   </main>
 
   <!-- Site Footer -->
@@ -279,50 +226,6 @@
             `).join('');
           }
         }
-      }
-
-      // Load Announcements
-      const announcements = await Core.loadJSON('announcements', 'data/announcements.json') || [];
-      const annList = document.getElementById('announcement-list');
-      const annEmpty = document.getElementById('announcement-empty');
-      const annCountInfo = document.getElementById('announcement-count-info');
-
-      if (!announcements || announcements.length === 0) {
-        if (annEmpty) annEmpty.style.display = 'block';
-        if (annCountInfo) annCountInfo.textContent = '';
-      } else {
-        if (annEmpty) annEmpty.style.display = 'none';
-        if (annCountInfo) annCountInfo.textContent = `共 ${announcements.length} 則動態`;
-
-        // Pinned announcements always rise to the top, then sorted by date
-        const sortedAnnouncements = [...announcements].sort((a, b) => {
-          const aPin = a.pinned ? 1 : 0;
-          const bPin = b.pinned ? 1 : 0;
-          if (aPin !== bPin) return bPin - aPin;
-          return (b.date || '').localeCompare(a.date || '');
-        });
-
-        sortedAnnouncements.forEach(a => {
-          const item = document.createElement('div');
-          const isPinned = a.pinned ? 'pinned' : '';
-          item.className = `announcement-item ${isPinned}`;
-
-          const tagClass = 'tag-' + (a.category || '一般');
-          item.innerHTML = `
-            <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 0.75rem; flex-wrap: wrap;">
-              <div style="display: flex; align-items: center; gap: 0.5rem;">
-                ${a.pinned ? '<span style="font-size: 0.75rem; font-weight: 800; background: #dc2626; color: #fff; padding: 2px 6px; border-radius: var(--radius-sm);">📌 置頂</span>' : ''}
-                <span class="announcement-tag ${tagClass}">${escapeHTML(a.category || '公告')}</span>
-                <span style="font-weight: 800; font-size: 1.05rem; color: var(--text-main);">${escapeHTML(a.title || '無標題')}</span>
-              </div>
-              <div style="font-size: 0.8rem; color: var(--text-muted); font-family: var(--font-mono);">
-                ${escapeHTML(a.date || '')}
-              </div>
-            </div>
-            ${a.content ? `<div style="font-size: 0.92rem; color: var(--text-muted); line-height: 1.6; margin-top: 0.5rem;">${escapeHTML(a.content).replace(/\\n/g, '<br>')}</div>` : ''}
-          `;
-          annList.appendChild(item);
-        });
       }
 
       function escapeHTML(str) {

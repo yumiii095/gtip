@@ -1,5 +1,33 @@
 [
   {
+    "name": "/warp spearpillar",
+    "category": "傳說祭殿",
+    "permission": "所有玩家",
+    "syntax": "/warp spearpillar",
+    "description": "槍之柱 (未開放)"
+  },
+  {
+    "name": "/warp rayquaza",
+    "category": "傳說祭殿",
+    "permission": "所有玩家",
+    "syntax": "/warp rayquaza",
+    "description": "天空之柱 → 烈空坐"
+  },
+  {
+    "name": "/warp groudon",
+    "category": "傳說祭殿",
+    "permission": "所有玩家",
+    "syntax": "/warp groudon",
+    "description": "火山口 → 固拉多"
+  },
+  {
+    "name": "/warp kyogre",
+    "category": "傳說祭殿",
+    "permission": "所有玩家",
+    "syntax": "/warp kyogre",
+    "description": "海淵神殿 → 蓋歐卡"
+  },
+  {
     "name": "<party:1>",
     "category": "展示",
     "permission": "所有玩家",

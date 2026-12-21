@@ -55,6 +55,7 @@ document.addEventListener('DOMContentLoaded', () => {
   let selectedId = null;
   let currentQ = '';
   let visibleMap = new Map();
+  let historyStack = [];
 
   // 右側固定詳情面板貼在導覽列下方，導覽列高度會隨螢幕寬度改變
   const header = document.querySelector('.site-header');
@@ -78,35 +79,8 @@ document.addEventListener('DOMContentLoaded', () => {
 
   // 合成配方圖：資料在 data/recipes.js；清單文字被改過就只顯示文字，避免圖文不符
   const recipeData = window.RECIPE_DATA || { items: {}, recipes: {} };
-
-  const badge = (n) => n > 1 ? `<b class="mc-count">${n}</b>` : '';
-
-  const slot = (ids, dict) => {
-    if (!ids || !ids.length) return '<span class="mc-slot"></span>';
-    const items = ids.map(id => dict[id]).filter(Boolean);
-    const names = items.map(it => it.n).join('／');
-    // 可替代的材料疊在同一格，由計時器輪流顯示；沒有圖示的物品顯示名稱第一個字
-    const icons = items.map((it, i) => `<span class="mc-icon${i ? '' : ' on'}">${it.i.length ? it.i.map(src => `<img src="${esc(src)}" alt="" loading="eager">`).join('') : `<span class="mc-noicon">${esc(it.n.charAt(0))}</span>`}</span>`).join('');
-    return `<span class="mc-slot" title="${esc(names)}">${icons}</span>`;
-  };
-
-  const recipe = (r, dict = recipeData.items) => {
-    // nums：同一格需要多個材料時（家具工作台）在格子右下角標數量
-    const cells = r.cells.map((c, i) => r.nums ? `<span class="mc-out">${slot(c, dict)}${badge(r.nums[i])}</span>` : slot(c, dict)).join('');
-    const input = `<span class="${r.grid ? 'mc-grid' : 'mc-line'}">${cells}</span>`;
-    return `<div class="mc-recipe"><span class="mc-label">${esc(r.label)}</span><div class="mc-body">${input}<span class="mc-arrow">➜</span>` +
-      `<span class="mc-out">${slot([r.out], dict)}${badge(r.count)}</span></div></div>`;
-  };
-
-  const recipeCell = (name, text, q) => {
-    if (!text || !text.trim()) return '';
-    const data = recipeData.recipes[name];
-    if (!data || data.text !== text) return `<div class="rei-detail-text">${cell(text, q)}</div>`;
-    return `<div class="mc-list">${data.list.map(r => recipe(r)).join('')}</div><div class="mc-text">${cell(text, q)}</div>`;
-  };
-
-  // ---- 其他模組的可合成物品：資料在 data/items-extra.js（自動產生，分批顯示避免手機卡頓） ----
   const extra = window.ITEMS_EXTRA || { items: {}, mods: [] };
+  const extractedIcons = window.ITEM_ICONS || {};
 
   // 建立名稱反查圖示表（保留完整多圖層陣列，避免像寶可飯糰只顯示內餡圖層）
   const iconByName = new Map();
@@ -135,10 +109,19 @@ document.addEventListener('DOMContentLoaded', () => {
     '蜂蜜（蜂蜜瓶）': 'minecraft:honey_bottle',
     '牛奶桶': 'minecraft:milk_bucket',
     '空桶': 'minecraft:bucket',
-    '麵粉': 'bakingdelight:wheat_flour'
+    '麵粉': 'bakingdelight:wheat_flour',
+    '火寶石': 'cobblemon:fire_gem',
+    '水寶石': 'cobblemon:water_gem',
+    '草寶石': 'cobblemon:grass_gem',
+    '電寶石': 'cobblemon:electric_gem',
+    '冰寶石': 'cobblemon:ice_gem',
+    '毒寶石': 'cobblemon:poison_gem',
+    '蟲寶石': 'cobblemon:bug_gem',
+    '龍寶石': 'cobblemon:dragon_gem',
+    '惡寶石': 'cobblemon:dark_gem',
+    '鋼寶石': 'cobblemon:steel_gem',
+    '空白 Z 純晶': 'mega_showdown:blank_z'
   };
-
-  const extractedIcons = window.ITEM_ICONS || {};
 
   const getMainIcons = (name) => {
     const data = recipeData.recipes[name];
@@ -157,6 +140,7 @@ document.addEventListener('DOMContentLoaded', () => {
     return iconByName.get(name) || iconByName.get(stripped) || [];
   };
 
+  // ---- 其他模組的可合成物品：資料在 data/items-extra.js（自動產生，分批顯示避免手機卡頓） ----
   const BATCH = 60;
   let group = 'all';
   let limits = {};
@@ -170,14 +154,68 @@ document.addEventListener('DOMContentLoaded', () => {
     return `${r.label}：${[...count].map(([n, k]) => `${n}×${k}`).join('、')}${r.count > 1 ? ` → ${r.count} 個` : ''}`;
   };
 
+  // 全站條目索引（支援從工作台點擊材料直接跳轉至主清單或其他可合成物品）
+  const allCatalog = new Map();
+  const linkByItemId = new Map();
+  const linkByName = new Map();
+
+  sections.forEach((sec, sIdx) => {
+    const color = getSectionColor(sec, sIdx);
+    sec.tables.forEach((table, tIdx) => {
+      table.rows.forEach((r, rIdx) => {
+        if (!r.some(c => c.trim())) return;
+        const name = r[0] || '';
+        const id = `m:${sIdx}:${tIdx}:${rIdx}`;
+        const fields = [];
+        let recipeLabel = '合成配方';
+        let recipeRaw = '';
+        table.headers.forEach((h, cIdx) => {
+          if (cIdx === 0) return;
+          const val = (r[cIdx] || '').trim();
+          if (!val) return;
+          if (h === '合成配方' || h === '材料') {
+            recipeLabel = h;
+            recipeRaw = r[cIdx];
+          } else {
+            fields.push({ label: h, text: r[cIdx] });
+          }
+        });
+        const entry = {
+          id,
+          name,
+          icons: getMainIcons(name),
+          category: table.subtitle ? `${sec.title} · ${table.subtitle}` : sec.title,
+          color,
+          fields,
+          recipeLabel,
+          recipeRaw,
+          notes: sec.notes || [],
+          kind: 'main'
+        };
+        allCatalog.set(id, entry);
+
+        const rd = recipeData.recipes[name];
+        if (rd && rd.list) {
+          rd.list.forEach(rec => { if (rec.out && !linkByItemId.has(rec.out)) linkByItemId.set(rec.out, id); });
+        }
+        const aliasId = ICON_ALIAS_ID[name];
+        if (aliasId && !linkByItemId.has(aliasId)) linkByItemId.set(aliasId, id);
+        if (name && !linkByName.has(name)) linkByName.set(name, id);
+        const stripped = name.replace(/（[^）]*）/g, '').trim();
+        if (stripped && !linkByName.has(stripped)) linkByName.set(stripped, id);
+      });
+    });
+  });
+
   const extraItems = [];
   extra.mods.forEach(m => m.groups.forEach(g => g.items.forEach(it => {
     const listR = it.r.map(r => ({ ...r, out: r.o, count: r.count || 1 }));
     const texts = listR.map(recipeText);
     const outItem = listR[0] && extra.items[listR[0].out];
     const icons = (outItem && outItem.i && outItem.i.length) ? outItem.i : [];
-    extraItems.push({
-      uid: 'x:' + extraItems.length,
+    const uid = 'x:' + extraItems.length;
+    const extraObj = {
+      uid,
       mod: m.key,
       modTitle: m.title,
       group: g.title,
@@ -187,8 +225,81 @@ document.addEventListener('DOMContentLoaded', () => {
       texts,
       more: it.more,
       search: texts.join(' ').toLowerCase()
-    });
+    };
+    extraItems.push(extraObj);
+
+    const entry = {
+      id: uid,
+      name: it.n,
+      icons,
+      category: `${m.title}｜${g.title}`,
+      color: EXTRA_COLOR,
+      fields: [],
+      recipeLabel: '合成配方',
+      extraObj,
+      notes: ['此區依模組預設配方自動整理，取得方式與伺服器調整請以遊戲內 REI 顯示為準；沒有官方中文名稱的物品為本站翻譯，括號內是遊戲顯示的英文名。'],
+      kind: 'extra'
+    };
+    allCatalog.set(uid, entry);
+
+    listR.forEach(rec => { if (rec.out && !linkByItemId.has(rec.out)) linkByItemId.set(rec.out, uid); });
+    if (it.n && !linkByName.has(it.n)) linkByName.set(it.n, uid);
   })));
+
+  const resolveLink = (mcId, dict, currentEntryId) => {
+    if (!mcId) return null;
+    let target = linkByItemId.get(mcId) || null;
+    if (!target && dict && dict[mcId] && dict[mcId].n) {
+      const n = dict[mcId].n;
+      const stripped = n.replace(/（[^）]*）/g, '').trim();
+      target = linkByName.get(n) || linkByName.get(stripped) || null;
+    }
+    if (!target || target === currentEntryId) return null;
+    return target;
+  };
+
+  const badge = (n) => n > 1 ? `<b class="mc-count">${n}</b>` : '';
+
+  const slot = (ids, dict, interactive = false, currentEntryId = null) => {
+    if (!ids || !ids.length) return '<span class="mc-slot"></span>';
+    const candidates = ids.map(id => ({ id, it: dict[id], target: interactive ? resolveLink(id, dict, currentEntryId) : null })).filter(x => x.it);
+    if (!candidates.length) return '<span class="mc-slot"></span>';
+    const hasLink = candidates.some(x => x.target);
+    const names = candidates.map(x => x.it.n).join('／') + (hasLink ? '（點擊查看）' : '');
+    // 可替代的材料疊在同一格，由計時器輪流顯示；沒有圖示的物品顯示名稱第一個字
+    const icons = candidates.map((x, i) => {
+      const linkAttr = x.target ? ` data-link-target="${esc(x.target)}"` : '';
+      const inner = x.it.i.length
+        ? x.it.i.map(src => `<img src="${esc(src)}" alt="" loading="eager">`).join('')
+        : `<span class="mc-noicon">${esc(x.it.n.charAt(0))}</span>`;
+      return `<span class="mc-icon${i ? '' : ' on'}"${linkAttr}>${inner}</span>`;
+    }).join('');
+    return `<span class="mc-slot${hasLink ? ' is-link' : ''}" title="${esc(names)}">${icons}</span>`;
+  };
+
+  const recipe = (r, dict = recipeData.items, currentEntryId = null) => {
+    // nums：同一格需要多個材料時（家具工作台）在格子右下角標數量
+    const cells = r.cells.map((c, i) => r.nums
+      ? `<span class="mc-out">${slot(c, dict, true, currentEntryId)}${badge(r.nums[i])}</span>`
+      : slot(c, dict, true, currentEntryId)
+    ).join('');
+    const input = `<span class="${r.grid ? 'mc-grid' : 'mc-line'}">${cells}</span>`;
+    return `<div class="mc-recipe"><span class="mc-label">${esc(r.label)}</span><div class="mc-body">${input}<span class="mc-arrow">➜</span>` +
+      `<span class="mc-out">${slot([r.out], dict, false, currentEntryId)}${badge(r.count)}</span></div></div>`;
+  };
+
+  const buildRecipeHtml = (entry, q) => {
+    if (entry.kind === 'extra') {
+      const it = entry.extraObj;
+      return `<div class="mc-list">${it.list.map(r => recipe(r, extra.items, entry.id)).join('')}</div>` +
+        `<div class="mc-text">${it.texts.map(t => cell(t, q)).join('<br>')}${it.more ? `<br>另有 ${it.more} 種做法` : ''}</div>`;
+    }
+    const text = entry.recipeRaw;
+    if (!text || !text.trim()) return '';
+    const data = recipeData.recipes[entry.name];
+    if (!data || data.text !== text) return `<div class="rei-detail-text">${cell(text, q)}</div>`;
+    return `<div class="mc-list">${data.list.map(r => recipe(r, recipeData.items, entry.id)).join('')}</div><div class="mc-text">${cell(text, q)}</div>`;
+  };
 
   const renderTile = (item, q) => {
     const selected = item.id === selectedId ? ' is-selected' : '';
@@ -201,19 +312,25 @@ document.addEventListener('DOMContentLoaded', () => {
 
   const renderDetail = (item, q) => {
     if (!item) return '<div class="rei-detail-empty">點選左側任一物品，即可查看完整出處與合成配方。</div>';
+    const prev = historyStack.length ? historyStack[historyStack.length - 1] : null;
+    const navHtml = prev
+      ? `<div class="rei-detail-nav"><button type="button" class="rei-back-btn" data-detail-back>← 返回「${esc(prev.name)}」</button></div>`
+      : '';
     const iconEl = item.icons && item.icons.length
       ? `<span class="rei-detail-icon">${item.icons.map(src => `<img src="${esc(src)}" alt="">`).join('')}</span>`
       : '';
     const fieldsHtml = item.fields.map(f =>
       `<div class="rei-detail-block"><div class="rei-detail-label">${esc(f.label)}</div><div class="rei-detail-text">${cell(f.text, q)}</div></div>`
     ).join('');
-    const recipeBlock = item.recipeHtml
-      ? `<div class="rei-detail-block"><div class="rei-detail-label">${esc(item.recipeLabel || '合成配方')}</div>${item.recipeHtml}</div>`
+    const recipeHtml = buildRecipeHtml(item, q);
+    const recipeBlock = recipeHtml
+      ? `<div class="rei-detail-block"><div class="rei-detail-label">${esc(item.recipeLabel || '合成配方')}</div>${recipeHtml}</div>`
       : '';
     const notesBlock = item.notes && item.notes.length
       ? `<div class="rei-detail-note">${item.notes.map(n => esc(n)).join('<br>')}</div>`
       : '';
     return `
+      ${navHtml}
       <div class="rei-detail-head">
         ${iconEl}
         <div class="rei-detail-title-wrap">
@@ -228,9 +345,10 @@ document.addEventListener('DOMContentLoaded', () => {
     `;
   };
 
-  const selectItem = (id, openMobile = false) => {
-    const item = visibleMap.get(id);
+  const selectItem = (id, openMobile = false, clearHistory = true) => {
+    const item = allCatalog.get(id);
     if (!item) return;
+    if (clearHistory) historyStack = [];
     selectedId = id;
     list.querySelectorAll('.rei-tile.is-selected').forEach(el => el.classList.remove('is-selected'));
     const target = list.querySelector(`.rei-tile[data-item-id="${CSS.escape(id)}"]`);
@@ -242,6 +360,7 @@ document.addEventListener('DOMContentLoaded', () => {
     detailWrap.style.setProperty('--detail-line', c.line);
 
     detail.innerHTML = renderDetail(item, currentQ);
+    detail.scrollTop = 0;
     if (openMobile && window.innerWidth <= 900) {
       detailWrap.classList.add('is-open');
     }
@@ -258,19 +377,7 @@ document.addEventListener('DOMContentLoaded', () => {
       const title = `${it.modTitle}｜${it.group}`;
       let part = parts.find(p => p.title === title);
       if (!part) parts.push(part = { title, items: [] });
-      const recipeHtml = `<div class="mc-list">${it.list.map(r => recipe(r, extra.items)).join('')}</div>` +
-        `<div class="mc-text">${it.texts.map(t => cell(t, q)).join('<br>')}${it.more ? `<br>另有 ${it.more} 種做法` : ''}</div>`;
-      const entry = {
-        id: it.uid,
-        name: it.n,
-        icons: it.icons,
-        category: title,
-        color: EXTRA_COLOR,
-        fields: [],
-        recipeLabel: '合成配方',
-        recipeHtml,
-        notes: ['此區依模組預設配方自動整理，取得方式與伺服器調整請以遊戲內 REI 顯示為準；沒有官方中文名稱的物品為本站翻譯，括號內是遊戲顯示的英文名。']
-      };
+      const entry = allCatalog.get(it.uid);
       visibleMap.set(entry.id, entry);
       part.items.push(entry);
     });
@@ -305,7 +412,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const rank = (r) => { const n = r[0].toLowerCase(); return n === q ? 0 : n.startsWith(q) ? 1 : 2; };
     const nameHit = (r, titleHit) => titleHit || has(r[0]);
 
-    const renderPass = (matches, passKey) => {
+    const renderPass = (matches) => {
       let out = '';
       sections.forEach((sec, sIdx) => {
         if (active !== 'all' && active !== String(sIdx)) return;
@@ -322,33 +429,8 @@ document.addEventListener('DOMContentLoaded', () => {
           if (q) indexed.sort((a, b) => rank(a.r) - rank(b.r));
           secCount += indexed.length;
 
-          const entries = indexed.map(({ r, rIdx }) => {
-            const name = r[0] || '';
-            const fields = [];
-            let recipeLabel = '合成配方';
-            let recipeHtml = '';
-            table.headers.forEach((h, cIdx) => {
-              if (cIdx === 0) return;
-              const val = (r[cIdx] || '').trim();
-              if (!val) return;
-              if (h === '合成配方' || h === '材料') {
-                recipeLabel = h;
-                recipeHtml = recipeCell(name, r[cIdx], q);
-              } else {
-                fields.push({ label: h, text: r[cIdx] });
-              }
-            });
-            const entry = {
-              id: `m:${sIdx}:${tIdx}:${rIdx}:${passKey}`,
-              name,
-              icons: getMainIcons(name),
-              category: table.subtitle ? `${sec.title} · ${table.subtitle}` : sec.title,
-              color,
-              fields,
-              recipeLabel,
-              recipeHtml,
-              notes: sec.notes || []
-            };
+          const entries = indexed.map(({ rIdx }) => {
+            const entry = allCatalog.get(`m:${sIdx}:${tIdx}:${rIdx}`);
             visibleMap.set(entry.id, entry);
             return entry;
           });
@@ -373,14 +455,14 @@ document.addEventListener('DOMContentLoaded', () => {
       if (mod) {
         html = extraBlock('browse', pool, q);
       } else {
-        html = renderPass(() => true, 'all');
+        html = renderPass(() => true);
         if (active === 'all' && extraItems.length) html += `<p class="items-divider">另有 ${extraItems.length.toLocaleString()} 項其他可合成物品，請點上方的模組分類瀏覽，或直接搜尋。</p>`;
       }
     } else {
       const inName = (it) => has(it.n);
       const rankName = (it) => rank([it.n]);
-      html = renderPass(nameHit, 'n') + extraBlock('name', pool.filter(inName).sort((a, b) => rankName(a) - rankName(b)), q);
-      const others = renderPass((r, titleHit) => !nameHit(r, titleHit) && r.some(has), 'm') +
+      html = renderPass(nameHit) + extraBlock('name', pool.filter(inName).sort((a, b) => rankName(a) - rankName(b)), q);
+      const others = renderPass((r, titleHit) => !nameHit(r, titleHit) && r.some(has)) +
         extraBlock('mention', pool.filter(it => !inName(it) && it.search.includes(q)), q);
       if (others) html += `<p class="items-divider">以下是出處或配方中提到「${esc(search.value.trim())}」的物品</p>${others}`;
     }
@@ -393,9 +475,10 @@ document.addEventListener('DOMContentLoaded', () => {
     if (hasResults) {
       if (!selectedId || !visibleMap.has(selectedId)) {
         selectedId = visibleMap.keys().next().value || null;
+        historyStack = [];
       }
       if (selectedId) {
-        selectItem(selectedId, false);
+        selectItem(selectedId, false, false);
       } else {
         detail.innerHTML = renderDetail(null, q);
       }
@@ -431,6 +514,7 @@ document.addEventListener('DOMContentLoaded', () => {
       group = btn.getAttribute('data-group');
     }
     limits = {};
+    historyStack = [];
     closeDetailModal();
     renderFilters();
     render();
@@ -446,19 +530,37 @@ document.addEventListener('DOMContentLoaded', () => {
     }
     const tile = e.target.closest('button[data-item-id]');
     if (tile) {
-      selectItem(tile.getAttribute('data-item-id'), true);
+      selectItem(tile.getAttribute('data-item-id'), true, true);
     }
   });
 
   detailWrap.addEventListener('click', (e) => {
-    if (e.target.closest('[data-close-detail]')) closeDetailModal();
+    if (e.target.closest('[data-close-detail]')) {
+      closeDetailModal();
+      return;
+    }
+    if (e.target.closest('[data-detail-back]')) {
+      const prev = historyStack.pop();
+      if (prev) selectItem(prev.id, true, false);
+      return;
+    }
+    const linkSlot = e.target.closest('.mc-slot.is-link');
+    if (linkSlot) {
+      const activeIcon = linkSlot.querySelector('.mc-icon.on[data-link-target]') || linkSlot.querySelector('.mc-icon[data-link-target]');
+      const targetId = activeIcon && activeIcon.getAttribute('data-link-target');
+      if (targetId && allCatalog.has(targetId)) {
+        const cur = selectedId && allCatalog.get(selectedId);
+        if (cur && cur.id !== targetId) historyStack.push(cur);
+        selectItem(targetId, true, false);
+      }
+    }
   });
 
   document.addEventListener('keydown', (e) => {
     if (e.key === 'Escape') closeDetailModal();
   });
 
-  search.addEventListener('input', () => { limits = {}; closeDetailModal(); render(); });
+  search.addEventListener('input', () => { limits = {}; historyStack = []; closeDetailModal(); render(); });
 
   const q = new URLSearchParams(location.search).get('q');
   if (q) search.value = q;
