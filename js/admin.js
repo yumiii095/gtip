@@ -2870,6 +2870,16 @@ const Admin = {
     Core.saveDraft('beginner', this.data.beginner);
   },
 
+  moveBeginnerStep(idx, dir) {
+    const steps = this.data.beginner && this.data.beginner.steps;
+    if (!steps) return;
+    const target = idx + dir;
+    if (target < 0 || target >= steps.length) return;
+    [steps[idx], steps[target]] = [steps[target], steps[idx]];
+    this.renderAdminBeginnerSteps();
+    Core.saveDraft('beginner', this.data.beginner);
+  },
+
   deleteBeginnerStep(idx) {
     if (confirm('確定刪除此開局步驟嗎？')) {
       this.data.beginner.steps.splice(idx, 1);
@@ -2897,9 +2907,13 @@ const Admin = {
       const pointsHTML = (step.points || []).map(pt => `<div>${Core.renderRichText(pt)}</div>`).join('') || '<div><br></div>';
 
       card.innerHTML = `
-        <div style="font-weight: 800; font-size: 1rem; color: var(--primary-text); margin-bottom: 0.75rem; display: flex; justify-content: space-between; align-items: center;">
+        <div style="font-weight: 800; font-size: 1rem; color: var(--primary-text); margin-bottom: 0.75rem; display: flex; justify-content: space-between; align-items: center; gap: 0.5rem;">
           <span>📌 第 ${idx + 1} 階段教學</span>
-          <button type="button" class="btn btn-danger btn-sm" onclick="Admin.deleteBeginnerStep(${idx})">🗑️ 刪除</button>
+          <div style="display: flex; align-items: center; gap: 0.35rem;">
+            <button type="button" class="btn btn-secondary btn-sm" title="向上移動" onclick="Admin.moveBeginnerStep(${idx}, -1)" ${idx === 0 ? 'disabled' : ''}>↑</button>
+            <button type="button" class="btn btn-secondary btn-sm" title="向下移動" onclick="Admin.moveBeginnerStep(${idx}, 1)" ${idx === steps.length - 1 ? 'disabled' : ''}>↓</button>
+            <button type="button" class="btn btn-danger btn-sm" onclick="Admin.deleteBeginnerStep(${idx})">🗑️ 刪除</button>
+          </div>
         </div>
         <div style="display: grid; grid-template-columns: 200px 1fr; gap: 0.75rem; margin-bottom: 0.65rem;">
           <div>

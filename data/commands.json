@@ -1,5 +1,19 @@
 [
   {
+    "name": "/db [地標名]",
+    "category": "傳送",
+    "permission": "所有玩家",
+    "syntax": "/db [地標名]",
+    "description": "直接傳送到開放傳送的地標"
+  },
+  {
+    "name": "/gallery",
+    "category": "個人功能",
+    "permission": "所有玩家",
+    "syntax": "/gallery",
+    "description": "瀏覽、按讚及收藏其他玩家的藝術作品"
+  },
+  {
     "name": "/warp spearpillar",
     "category": "傳說祭殿",
     "permission": "所有玩家",
